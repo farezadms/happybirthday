@@ -1,6 +1,6 @@
 // Dihasilkan oleh editor.html
 window.BIRTHDAY_DATA = {
-  "tema": "rose",
+  "tema": "burgundy",
   "ucapan": "Selamat Ulang Tahun,",
   "nama": "Aboba",
   "musik": "music/happybirthday.mp3",
