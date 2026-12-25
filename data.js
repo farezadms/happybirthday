@@ -1,12 +1,8 @@
-// =====================================================================
-// DATA UCAPAN ULANG TAHUN, TEMA & KENANGAN (SEMUA TEKS EDITABLE)
-// Klik 2x buka-editor.bat lalu tekan Simpan untuk langsung menimpa file ini.
-// =====================================================================
-
+// Dihasilkan oleh editor.html
 window.BIRTHDAY_DATA = {
   "tema": "rose",
   "ucapan": "Selamat Ulang Tahun,",
-  "nama": "Nama Kamu",
+  "nama": "Aboba",
   "musik": "music/happybirthday.mp3",
   "amplop": {
     "judul": "Ada sesuatu kecil buat kamu",
@@ -23,7 +19,7 @@ window.BIRTHDAY_DATA = {
     "tombolUlang": "tiup ulang"
   },
   "bunga": {
-    "tombolScroll": "Scroll pelan ke bawah ya"
+    "tombolScroll": "Scroll ke bawah yuk"
   },
   "galeri": {
     "eyebrow": "CERITA KITA · MOMEN SERU",
@@ -50,10 +46,16 @@ window.BIRTHDAY_DATA = {
       "judul": "Selamat Bertumbuh Lebih Bahagia",
       "foto": "",
       "narasi": "Selamat ulang tahun ya! Semoga tahun ini makin banyak cerita indah, hal-hal baik yang datang tanpa diduga, dan senyum yang nggak pernah hilang."
+    },
+    {
+      "tanggal": "",
+      "judul": "",
+      "foto": "",
+      "narasi": ""
     }
   ],
   "doa": {
-    "tombolKembali": "← Balik ke kenangan",
+    "tombolKembali": "Balik dulu",
     "bannerCelebrate": "🎉 Let's Celebrate! 🎉",
     "pesanTypewriter": "Selamat ulang tahun, {nama}! Semoga hari ini penuh tawa, cinta, dan kue 🎂🍰🎁",
     "eyebrow": "BUAT KAMU HARI INI",
@@ -63,7 +65,20 @@ window.BIRTHDAY_DATA = {
     "judulGaleriFoto": "Potongan Momen Favorit",
     "subjudulGaleriFoto": "Sentuh fotonya kalau mau lihat lebih dekat ya"
   },
-  "fotoDoa": [],
+  "fotoDoa": [
+    {
+      "foto": "foto/supergrafis-blue.png",
+      "caption": "qwwq"
+    },
+    {
+      "foto": "foto/download.png",
+      "caption": "wqwqwqwqwq"
+    },
+    {
+      "foto": "foto/supergrafis-white.png",
+      "caption": " wdwedwedwedw wdwedwedwedw wdwedwedwedwwdwedwedwedw"
+    }
+  ],
   "penutup": {
     "teks": "Makasih udah baca wkwkwk :)",
     "tombolTutup": "Tutup Amplop",
