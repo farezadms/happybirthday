@@ -1576,3 +1576,20 @@ body.is-dragging-drawer .main-experience {
   0%, 100% { opacity: 0.2; transform: scale(0.85) rotate(0deg); }
   50% { opacity: 0.65; transform: scale(1.18) rotate(20deg); }
 }
+
+
+/* ==================== PALET TEMA PASTEL BURGUNDY ==================== */
+html[data-theme="burgundy"] {
+  --bg-1: #fbf3f5;
+  --bg-2: #f4e6ea;
+  --bg-3: #ead6dc;
+  --surface: rgba(255, 251, 252, 0.92);
+  --surface-strong: #ffffff;
+  --ink: #381822;
+  --muted: #7a4b59;
+  --accent: #9e3b56;
+  --accent-2: #7a263d;
+  --accent-soft: rgba(158, 59, 86, 0.14);
+  --card-border: rgba(158, 59, 86, 0.22);
+  --shadow: 0 18px 46px rgba(92, 26, 46, 0.14);
+}

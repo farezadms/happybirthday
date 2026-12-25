@@ -46,6 +46,13 @@
       cardMid: '#edf5ff', sealDark: '#1e40af', sealBright: '#3b82f6',
       sparkleRgb: [88, 153, 226],
       lineStops: ['#5899e2', '#6ab8c8', '#8a8ae6']
+    },
+    burgundy: {
+      bgRgb: [251, 243, 245], hex: '#fbf3f5',
+      envLight: '#f9c3d2', envMid: '#e66b8d', envDark: '#b84266', envOutline: '#7c2442',
+      cardMid: '#fff0f5', sealDark: '#991b3b', sealBright: '#ff4d7d',
+      sparkleRgb: [158, 59, 86],
+      lineStops: ['#9e3b56', '#7a263d', '#c9788e']
     }
   };
 
