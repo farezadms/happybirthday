@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#fff5f0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Selamat Ulang Tahun</title>
@@ -183,9 +186,27 @@
     <button type="button" id="lb-next" class="lb-nav lb-next" aria-label="Berikutnya">&#8250;</button>
   </div>
 
-  <script src="data.js"></script>
-  <script src="envelope-ascii.js"></script>
-  <script src="bouquet.js"></script>
-  <script src="app.js"></script>
+  <script>
+  (function () {
+    var v = Date.now();
+    window.__CACHE_BUST = v;
+    var files = [
+      'data.js?v=' + v,
+      'envelope-ascii.js?v=' + v,
+      'bouquet.js?v=' + v,
+      'app.js?v=' + v
+    ];
+    function loadNext(i) {
+      if (i >= files.length) return;
+      var s = document.createElement('script');
+      s.src = files[i];
+      s.async = false;
+      s.onload = function () { loadNext(i + 1); };
+      s.onerror = function () { loadNext(i + 1); };
+      document.body.appendChild(s);
+    }
+    loadNext(0);
+  })();
+  </script>
 </body>
 </html>

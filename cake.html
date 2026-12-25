@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tiup Lilin Kue Ulang Tahun</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,9 +62,9 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   </div>
 </div>
 
-<script src="data.js"></script>
 <script>
-{
+(function(){
+  function runCake(){
 const BD=window.BIRTHDAY_DATA||{};
 const KUE=BD.kue||{};
 const CAKE_NAME=(new URLSearchParams(location.search).get("n")||BD.nama||"Kamu").trim()||"Kamu";
@@ -429,7 +432,13 @@ document.getElementById('continue-flower')?.addEventListener('click', () => {
 });
 
 window.__dbg={blow,relight,get state(){return state}};
-}
+  }
+  var s=document.createElement('script');
+  s.src='data.js?v='+Date.now();
+  s.onload=runCake;
+  s.onerror=runCake;
+  document.body.appendChild(s);
+})();
 </script>
 </body>
 </html>

@@ -2,6 +2,13 @@
   'use strict';
 
   const DATA = window.BIRTHDAY_DATA || {};
+  const CACHE_BUST = window.__CACHE_BUST || Date.now();
+  const bustUrl = (u) => {
+    if (!u || !u.trim()) return '';
+    const clean = encodeURI(u.trim());
+    if (/^(data:|blob:)/i.test(clean)) return clean;
+    return clean + (clean.includes('?') ? '&v=' : '?v=') + CACHE_BUST;
+  };
 
   // ==================== 1. KONFIGURASI 5 TEMA WARNA PASTEL ====================
   const THEMES = {
@@ -196,7 +203,7 @@
     cakeActive = true;
     document.body.classList.add('is-cake-active');
     btnMusic?.classList.add('is-shown');
-    cakeFrame.src = `cake.html?n=${encodeURIComponent(recipientName)}`;
+    cakeFrame.src = `cake.html?n=${encodeURIComponent(recipientName)}&v=${CACHE_BUST}`;
     cakeOverlay.classList.remove('is-hidden');
   }
 
@@ -375,7 +382,7 @@
       }
 
       if (m.foto && m.foto.trim()) {
-        const safeSrc = encodeURI(m.foto.trim());
+        const safeSrc = bustUrl(m.foto);
         const media = document.createElement('div');
         media.className = 'mem-media';
         const bg = document.createElement('div');
@@ -450,7 +457,7 @@
       card.style.setProperty('--sway-del', `${(idx * 0.25).toFixed(2)}s`);
       card.style.transitionDelay = `${idx * 85}ms`;
 
-      const safeSrc = encodeURI(p.foto.trim());
+      const safeSrc = bustUrl(p.foto);
       const frame = document.createElement('div');
       frame.className = 'polaroid-frame';
       const bg = document.createElement('div');
