@@ -1492,3 +1492,87 @@ body.is-dragging-drawer .main-experience {
   transform: translateY(0);
   opacity: 1;
 }
+
+
+/* ==================== JUSTIFY DOA & ORNAMEN AMPLOP NON-SPOILER ==================== */
+.wishes-body,
+#wishes-body {
+  text-align: justify !important;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.env-ornaments {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.env-leaf {
+  position: absolute;
+  width: 68px;
+  height: 118px;
+  border-radius: 0 100% 0 100%;
+  background: linear-gradient(135deg, rgba(230, 107, 141, 0.14), rgba(217, 138, 91, 0.05));
+  border: 1px solid rgba(230, 107, 141, 0.16);
+  filter: blur(0.4px);
+  will-change: transform;
+}
+
+.env-leaf-tl {
+  top: -18px;
+  left: -16px;
+  transform: rotate(12deg);
+  animation: envLeafFloatA 9s ease-in-out infinite alternate;
+}
+
+.env-leaf-tr {
+  top: -14px;
+  right: -18px;
+  transform: scaleX(-1) rotate(16deg);
+  animation: envLeafFloatB 10.5s ease-in-out infinite alternate;
+}
+
+.env-leaf-bl {
+  bottom: -22px;
+  left: -14px;
+  transform: rotate(-108deg);
+  animation: envLeafFloatB 11s ease-in-out infinite alternate;
+}
+
+.env-leaf-br {
+  bottom: -20px;
+  right: -16px;
+  transform: rotate(102deg);
+  animation: envLeafFloatA 9.8s ease-in-out infinite alternate;
+}
+
+@keyframes envLeafFloatA {
+  0% { transform: translate3d(0, 0, 0) rotate(12deg); }
+  100% { transform: translate3d(8px, 10px, 0) rotate(18deg); }
+}
+
+@keyframes envLeafFloatB {
+  0% { transform: translate3d(0, 0, 0) scaleX(-1) rotate(16deg); }
+  100% { transform: translate3d(-8px, 10px, 0) scaleX(-1) rotate(22deg); }
+}
+
+.env-sparkle {
+  position: absolute;
+  color: rgba(184, 66, 102, 0.34);
+  font-size: 14px;
+  animation: envSparkleTwinkle 3.8s ease-in-out infinite;
+}
+
+.env-sparkle.s1 { top: 18%; left: 14%; animation-delay: 0s; }
+.env-sparkle.s2 { top: 24%; right: 16%; animation-delay: 1.1s; font-size: 12px; }
+.env-sparkle.s3 { bottom: 26%; left: 18%; animation-delay: 2.0s; font-size: 12px; }
+.env-sparkle.s4 { bottom: 20%; right: 14%; animation-delay: 2.9s; }
+
+@keyframes envSparkleTwinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.85) rotate(0deg); }
+  50% { opacity: 0.65; transform: scale(1.18) rotate(20deg); }
+}
