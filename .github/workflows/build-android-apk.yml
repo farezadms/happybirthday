@@ -1,0 +1,46 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: 'Nama Aplikasi Android'
+        required: false
+        default: 'Ucapan Ulang Tahun'
+      live_url:
+        description: 'Opsional: URL GitHub Pages (kosongkan untuk APK Offline)'
+        required: false
+        default: ''
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Build Android APK via bungkusandro.sh
+        run: |
+          chmod +x bungkusandro.sh
+          if [ -n "${{ github.event.inputs.live_url }}" ]; then
+            ./bungkusandro.sh --name "${{ github.event.inputs.app_name }}" --url "${{ github.event.inputs.live_url }}"
+          else
+            ./bungkusandro.sh --name "${{ github.event.inputs.app_name }}"
+          fi
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ucapan-ultah-android-apk
+          path: output-apk/ucapan-ultah-android.apk

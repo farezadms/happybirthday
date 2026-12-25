@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="id" data-theme="rose">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff5f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Selamat Ulang Tahun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-locked">
+
+  <!-- MUSIK LATAR (AUTO-LOOP) -->
+  <audio id="bg-music" loop preload="auto" playsinline></audio>
+
+  <!-- STAGE 1: AMPLOP ASCII 3D (PASTEL) + KEMBANG API + TUTUP AMPLOP -->
+  <div id="env-overlay" class="env-overlay">
+    <canvas id="env-canvas" aria-label="Amplop ASCII, ketuk untuk membuka"></canvas>
+    <div class="env-copy">
+      <h1 id="env-title" class="env-title">Ada sesuatu kecil buat kamu</h1>
+      <p id="env-sub" class="env-sub">Coba deh ketuk amplopnya :)</p>
+      <button type="button" id="env-open-btn" class="env-tap-pill">Buka yuk</button>
+    </div>
+  </div>
+
+  <!-- STAGE 1.5: RITUAL TIUP LILIN KUE ASCII (FULL-SCREEN DARK MAGIC -> LANJUT KE BUNGA) -->
+  <div id="cake-overlay" class="cake-overlay is-hidden" aria-label="Kue Ulang Tahun ASCII">
+    <iframe id="cake-frame" class="cake-full-frame" title="Tiup Lilin Kue Ulang Tahun"></iframe>
+  </div>
+
+  <!-- TOMBOL IKON MUSIK GLOBAL (TAMPIL DI SEMUA HALAMAN KECUALI AMPLOP AWAL) -->
+  <button type="button" id="btn-music" class="icon-btn global-music-btn" aria-label="Putar atau bisukan musik" title="Musik">
+    <svg id="icon-music-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
+    </svg>
+    <svg id="icon-music-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
+      <line x1="2" y1="2" x2="22" y2="22"></line>
+    </svg>
+  </button>
+
+  <!-- KONTEN UTAMA (BISA MELIPAT KEMBALI KE AMPLOP) -->
+  <div id="main-experience" class="main-experience">
+
+    <!-- STAGE 2: BUNGA LILI ASCII + TEKS SELAMAT ULANG TAHUN -->
+    <section id="flower-section" class="flower-section" aria-label="Animasi Bunga Lili ASCII">
+      <!-- IKON KONTROL KHUSUS HALAMAN BUNGA SAJA -->
+      <div id="flower-bar" class="flower-bar">
+        <div class="flower-bar-group">
+          <button type="button" id="btn-replay" class="icon-btn" aria-label="Ulangi animasi bunga" title="Ulangi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+          <button type="button" id="btn-palette" class="icon-btn" aria-label="Ganti warna bunga" title="Ganti warna bunga">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="13.5" cy="6.5" r=".9" fill="currentColor"></circle>
+              <circle cx="17.5" cy="10.5" r=".9" fill="currentColor"></circle>
+              <circle cx="8.5" cy="7.5" r=".9" fill="currentColor"></circle>
+              <circle cx="6.5" cy="12.5" r=".9" fill="currentColor"></circle>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6Z"></path>
+            </svg>
+            <span id="palette-dot" class="palette-dot"></span>
+          </button>
+        </div>
+
+      </div>
+
+      <canvas id="screen"></canvas>
+
+      <button type="button" id="scroll-cue" class="scroll-cue">
+        <span id="scroll-cue-text">Scroll pelan ke bawah ya</span>
+        <span class="scroll-cue-arrow">↓</span>
+      </button>
+    </section>
+
+    <!-- JEMBATAN TRANSISI WARNA HALUS HITAM -> PASTEL -->
+    <div id="pastel-bridge" class="pastel-bridge" aria-hidden="true"></div>
+
+    <!-- STAGE 3: LINIMASA KENANGAN -->
+    <div id="story-shell" class="story-shell">
+      <div class="ambient-orbs" aria-hidden="true">
+        <span class="orb orb-1"></span>
+        <span class="orb orb-2"></span>
+        <span class="orb orb-3"></span>
+      </div>
+      <section class="pane-memories" aria-label="Linimasa Kenangan">
+        <div class="memories-wrap">
+          <header class="mem-hero scroll-reveal">
+            <span id="mem-eyebrow" class="mem-eyebrow">CERITA KITA</span>
+            <h2 id="mem-title" class="mem-title">Jejak Kecil yang Berarti</h2>
+            <p id="mem-subtitle" class="mem-subtitle"></p>
+          </header>
+
+          <div id="mem-stage" class="mem-stage">
+            <svg id="mem-snake-svg" class="mem-snake-svg" aria-hidden="true"></svg>
+            <div id="mem-list" class="mem-list"></div>
+          </div>
+
+          <div class="swipe-cta-wrap scroll-reveal">
+            <p id="swipe-cta-hint" class="swipe-cta-hint">Coba geser ke kiri, ada sesuatu :)</p>
+            <button type="button" id="btn-open-wishes" class="swipe-cta-btn">
+              <span id="btn-open-wishes-text">Intip yuk</span>
+              <span class="swipe-arrow-anim">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- STAGE 4: PANEL SLIDE-IN SEAMLESS (GESER KIRI -> MUNCUL TANPA LOMPAT KE ATAS) -->
+  <aside id="wishes-drawer" class="wishes-drawer" aria-label="Doa dan Harapan" aria-hidden="true">
+      <div class="ambient-orbs" aria-hidden="true">
+        <span class="orb orb-1"></span>
+        <span class="orb orb-2"></span>
+        <span class="orb orb-3"></span>
+      </div>
+    <div class="wishes-wrap">
+      <div class="wishes-top-nav wishes-stagger" style="--stagger:0">
+        <button type="button" id="btn-back-memories" class="btn-soft">← Balik ke kenangan</button>
+      </div>
+
+      <!-- ANIMASI DANCING ASCII ADAPTASI happy-birth-letter -->
+      <div class="hbl-stage wishes-stagger" style="--stagger:1" aria-label="Animasi perayaan ulang tahun">
+        <div id="hbl-banner" class="hbl-banner">🎉 Let's Celebrate! 🎉</div>
+        <pre id="hbl-dancer" class="hbl-dancer"></pre>
+        <div id="hbl-confetti" class="hbl-confetti">🎊 🎊 🎊</div>
+        <div id="hbl-typewriter" class="hbl-typewriter"></div>
+      </div>
+
+      <!-- SURAT DOA & HARAPAN -->
+      <article class="wishes-card wishes-stagger" style="--stagger:2">
+        <span id="wishes-eyebrow" class="mem-eyebrow">BUAT KAMU HARI INI</span>
+        <h2 id="wishes-title" class="wishes-title">Doa &amp; Harapan Kecil</h2>
+        <p id="wishes-body" class="wishes-body"></p>
+        <p id="wishes-sign" class="wishes-sign"></p>
+      </article>
+
+      <!-- GALERI FOTO POLAROID ESTETIK (MAKS 10 FOTO) -->
+      <div id="collage-section" class="collage-section" hidden>
+        <div class="collage-head wishes-stagger" style="--stagger:3">
+          <h3 id="collage-title">Potongan Momen Favorit</h3>
+          <p id="collage-sub">Sentuh fotonya kalau mau lihat lebih dekat ya</p>
+        </div>
+        <div id="collage-grid" class="collage-grid"></div>
+      </div>
+
+      <!-- TUTUP AMPLOP -->
+      <div class="close-env-box wishes-stagger" style="--stagger:4">
+        <p id="close-env-text">Makasih udah baca wkwkwk :)</p>
+        <div class="close-env-actions">
+          <button type="button" id="btn-close-envelope" class="btn-close-env">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+            <span id="btn-close-env-text">Tutup Amplop</span>
+          </button>
+          <button type="button" id="btn-celebrate" class="btn-soft">✦ Kembang api lagi</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- LIGHTBOX ZOOM FOTO -->
+  <div id="lb-modal" class="lb-modal" role="dialog" aria-modal="true" aria-label="Perbesar foto">
+    <button type="button" id="lb-close" class="lb-close" aria-label="Tutup">&times;</button>
+    <button type="button" id="lb-prev" class="lb-nav lb-prev" aria-label="Sebelumnya">&#8249;</button>
+    <img id="lb-img" src="" alt="">
+    <div class="lb-meta">
+      <strong id="lb-title"></strong>
+      <span id="lb-desc"></span>
+    </div>
+    <button type="button" id="lb-next" class="lb-nav lb-next" aria-label="Berikutnya">&#8250;</button>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="envelope-ascii.js"></script>
+  <script src="bouquet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
