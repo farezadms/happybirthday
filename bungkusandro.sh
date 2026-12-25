@@ -169,9 +169,28 @@ fi
 
 if command -v java >/dev/null 2>&1 && [[ -n "$SDK_DIR" && -d "$SDK_DIR" ]]; then
   echo "[5/5] Membangun file APK (Gradle assembleDebug)..."
+  # Gunakan mirror resmi Google untuk Maven Central agar tidak kena limit 429 di GitHub Actions
+  mkdir -p "$HOME/.gradle/init.d"
+  cat > "$HOME/.gradle/init.d/maven-mirror.gradle" <<'GRADLE_EOF'
+allprojects {
+    buildscript {
+        repositories {
+            maven { url "https://maven-central.storage-download.googleapis.com/maven2" }
+            google()
+            mavenCentral()
+        }
+    }
+    repositories {
+        maven { url "https://maven-central.storage-download.googleapis.com/maven2" }
+        google()
+        mavenCentral()
+    }
+}
+GRADLE_EOF
+
   cd "$BUILD_DIR/android"
   chmod +x ./gradlew
-  ./gradlew assembleDebug
+  ./gradlew assembleDebug --no-daemon
 
   APK_SRC="$BUILD_DIR/android/app/build/outputs/apk/debug/app-debug.apk"
   APK_DEST="$OUT_DIR/ucapan-ultah-android.apk"
