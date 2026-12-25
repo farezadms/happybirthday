@@ -1,0 +1,35 @@
+# ============================================================
+# FILE LOKAL & EDITOR (TIDAK PERLU DI-UPLOAD KE GITHUB)
+# ============================================================
+editor.html
+buka-editor.bat
+editor-server.ps1
+build-bundle.bat
+
+# Folder hasil build & paket sementara
+android-build/
+output-apk/
+dist-github/
+node_modules/
+
+# Arsip ZIP & file backup lokal
+*.zip
+*.rar
+*.7z
+*.bak
+*.log
+
+# File sensitif / konfigurasi rahasia (jika ada di masa depan)
+.env
+.env.*
+*.key
+*.keystore
+*.jks
+*.pem
+secrets/
+private/
+
+# File sistem OS
+.DS_Store
+Thumbs.db
+desktop.ini
