@@ -44,3 +44,5 @@ push-material.*
 *.bat
 
 !buka-editor.bat
+
+GITHUB/
