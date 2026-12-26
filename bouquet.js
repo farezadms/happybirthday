@@ -711,7 +711,8 @@
   let greetingLayout = { lines: [], endT: TEXT_START };
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isMob = window.innerWidth < 768;
+    dpr = Math.min(window.devicePixelRatio || 1, isMob ? 1.5 : 2);
     const w = window.innerWidth, h = window.innerHeight;
     fontSize = clamp(Math.floor(Math.min(w / 115, h / 102)), 5, 10);
     sctx.font = `bold ${fontSize}px Menlo, Consolas, "DejaVu Sans Mono", monospace`;
@@ -860,10 +861,11 @@
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sctx.clearRect(0, 0, screen.width, screen.height);
     drawFestiveBg(1 / FPS, screen.width / dpr, screen.height / dpr);
-    // soft glow of the same image underneath the glyphs, like a CRT bloom
+    // soft glow of the same image underneath the glyphs (lighter on mobile GPU)
     sctx.save();
-    sctx.globalAlpha = 0.42;
-    sctx.filter = `blur(${Math.round(cellH * 0.4)}px)`;
+    const isMobScreen = window.innerWidth < 768;
+    sctx.globalAlpha = isMobScreen ? 0.30 : 0.42;
+    if (!isMobScreen) sctx.filter = `blur(${Math.round(cellH * 0.4)}px)`;
     sctx.imageSmoothingEnabled = true;
     sctx.drawImage(off, 0, 0, cols * cellW, rows * cellH);
     sctx.restore();
@@ -902,7 +904,8 @@
   function frame(now) {
     if (paused) { rafId = 0; return; }
     rafId = requestAnimationFrame(frame);
-    if (now - last < 1000 / FPS) return;
+    const targetFps = window.innerWidth < 768 ? 24 : FPS;
+    if (now - last < 1000 / targetFps) return;
     last = now;
     T = (now - t0) / 1000;
     render(S, PALETTES[palette]);

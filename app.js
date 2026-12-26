@@ -662,10 +662,15 @@
     const vh = window.innerHeight || 800;
 
     // 1. Pause/Resume ASCII Flower canvas
-    if (flowerSection && window.AsciiBouquet && opened && !closing) {
+    if (flowerSection && opened && !closing && !document.body.classList.contains('is-wishes-open')) {
       const fRect = flowerSection.getBoundingClientRect();
-      if (fRect.bottom < 40) window.AsciiBouquet.pause();
-      else window.AsciiBouquet.resume();
+      if (fRect.bottom < 40) {
+        window.AsciiBouquet?.pause();
+        window.BgFlowers?.pause();
+      } else {
+        window.AsciiBouquet?.resume();
+        window.BgFlowers?.resume();
+      }
     }
 
     // 2. Seamless dynamic background color morph: Black (#000) -> Chosen Theme Pastel as user scrolls!
@@ -772,14 +777,19 @@
   function ensurePortraitEngines() {
     if (!window.PortraitAsciiEngine) return;
     const src = resolvePortraitPhotoSrc();
+    const isMobPort = window.innerWidth < 768;
     if (portraitCanvas && !inlinePortraitEngine) {
       inlinePortraitEngine = new window.PortraitAsciiEngine(portraitCanvas, {
-        cols: 78, rows: 66, cellW: 6.2, cellH: 8.6, asciiBlend: defaultBlendPct / 100
+        cols: isMobPort ? 64 : 78, rows: isMobPort ? 54 : 66,
+        cellW: isMobPort ? 6.4 : 6.2, cellH: isMobPort ? 8.8 : 8.6,
+        asciiBlend: defaultBlendPct / 100
       });
     }
     if (portraitModalCanvas && !modalPortraitEngine) {
       modalPortraitEngine = new window.PortraitAsciiEngine(portraitModalCanvas, {
-        cols: 96, rows: 78, cellW: 6.6, cellH: 9.2, asciiBlend: defaultBlendPct / 100
+        cols: isMobPort ? 78 : 96, rows: isMobPort ? 64 : 78,
+        cellW: 6.5, cellH: 9.0,
+        asciiBlend: defaultBlendPct / 100
       });
     }
     if (src && src !== portraitLoadedSrc) {
@@ -799,13 +809,15 @@
     portraitLast = performance.now();
     const tick = (now) => {
       portraitRaf = requestAnimationFrame(tick);
-      if (now - portraitLast < 32) return; // ~30 fps
+      const pStep = window.innerWidth < 768 ? 42 : 33; // ~24fps mobile, ~30fps desktop
+      if (now - portraitLast < pStep) return;
       const dt = Math.min((now - portraitLast) / 1000, 0.1);
       portraitLast = now;
       portraitT += dt;
-      inlinePortraitEngine?.render(portraitT, dt);
       if (portraitModal?.classList.contains('is-open')) {
         modalPortraitEngine?.render(portraitT, dt);
+      } else {
+        inlinePortraitEngine?.render(portraitT, dt);
       }
     };
     portraitRaf = requestAnimationFrame(tick);
@@ -867,6 +879,24 @@
   document.getElementById('letter-modal-close')?.addEventListener('click', closeLetterModal);
   document.querySelector('[data-close="letter"]')?.addEventListener('click', closeLetterModal);
 
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      window.AsciiBouquet?.pause();
+      window.BgFlowers?.pause();
+      window.LanternBg?.pause();
+      stopPortraitLoop();
+    } else if (opened && !closing && !cakeActive) {
+      if (document.body.classList.contains('is-wishes-open')) {
+        window.LanternBg?.start();
+        startPortraitLoop();
+      } else if (flowerSection && flowerSection.getBoundingClientRect().bottom >= 40) {
+        window.AsciiBouquet?.resume();
+        window.BgFlowers?.resume();
+      }
+    }
+  });
+
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closePortraitModal();
@@ -881,6 +911,8 @@
     document.body.classList.add('is-wishes-open');
     wishesDrawer.classList.add('is-open');
     wishesDrawer.setAttribute('aria-hidden', 'false');
+    window.AsciiBouquet?.pause();
+    window.BgFlowers?.pause();
     window.LanternBg?.start();
     startPortraitLoop();
     triggerWishesCascade();
@@ -899,6 +931,13 @@
     window.LanternBg?.pause();
     stopPortraitLoop();
     stopDancer();
+    if (flowerSection && opened && !closing) {
+      const fRect = flowerSection.getBoundingClientRect();
+      if (fRect.bottom >= 40) {
+        window.AsciiBouquet?.resume();
+        window.BgFlowers?.resume();
+      }
+    }
     setTimeout(() => {
       if (!document.body.classList.contains('is-wishes-open')) {
         wishesDrawer.querySelectorAll('.wishes-stagger').forEach((el) => el.classList.remove('is-in'));

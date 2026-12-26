@@ -17,7 +17,7 @@
       this.hasError = false;
       this.revealTime = 0;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       this.dpr = dpr;
       canvas.width = this.cw * dpr;
       canvas.height = this.ch * dpr;

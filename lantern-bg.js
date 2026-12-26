@@ -18,13 +18,13 @@
   function initGrid() {
     W = window.innerWidth;
     H = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const isMobile = W < 768;
+    dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
 
-    const isMobile = W < 640;
-    cols = isMobile ? 58 : 98;
-    rows = isMobile ? 54 : 52;
+    cols = isMobile ? 48 : 96;
+    rows = isMobile ? 46 : 52;
     horizon = Math.floor(rows * 0.72);
     cellW = W / cols;
     cellH = H / rows;
@@ -305,6 +305,7 @@
     ctx.textBaseline = 'top';
 
     const rMax = RAMP.length - 1;
+    let lastFill = '';
     for (let r = 0; r < rows; r++) {
       const off = r * cols;
       const y = r * cellH;
@@ -318,10 +319,11 @@
         const ch = chCode === CH_AUTO ? RAMP[Math.min(rMax, Math.floor(Math.pow(Math.min(1, lum), 0.78) * rMax))] : SPECIAL[chCode];
         if (!ch || ch === ' ') continue;
 
-        const rr = Math.min(255, Math.round(cr * 255));
-        const gg = Math.min(255, Math.round(cg * 255));
-        const bb = Math.min(255, Math.round(cb * 255));
-        ctx.fillStyle = `rgb(${rr},${gg},${bb})`;
+        const rr = Math.min(255, (Math.round(cr * 255) & 0xf8));
+        const gg = Math.min(255, (Math.round(cg * 255) & 0xf8));
+        const bb = Math.min(255, (Math.round(cb * 255) & 0xf8));
+        const colStr = `rgb(${rr},${gg},${bb})`;
+        if (colStr !== lastFill) { ctx.fillStyle = colStr; lastFill = colStr; }
         ctx.fillText(ch, c * cellW, y);
       }
     }
@@ -335,7 +337,8 @@
   function frame(now) {
     if (!running) { rafId = 0; return; }
     rafId = requestAnimationFrame(frame);
-    if (now - last < 45) return; // ~22 fps
+    const stepMs = W < 768 ? 60 : 45; // ~16fps mobile, ~22fps desktop
+    if (now - last < stepMs) return;
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     t += dt;

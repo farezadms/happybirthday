@@ -65,7 +65,7 @@
     H = parent ? parent.clientHeight : window.innerHeight;
     if (W <= 0 || H <= 0) return;
 
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = W < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
 
@@ -311,7 +311,8 @@
   function frame(now) {
     if (!running) { rafId = 0; return; }
     rafId = requestAnimationFrame(frame);
-    if (now - last < 48) return; // ~21 fps smooth & battery-friendly
+    const minStep = W < 768 ? 64 : 48; // ~15fps mobile, ~21fps desktop
+    if (now - last < minStep) return;
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     t += dt;
@@ -346,5 +347,14 @@
     if (running) { fit(); render(t); }
   });
 
-  window.BgFlowers = { start, pause, replay, setPalette };
+  function resume() {
+    if (running) return;
+    if (!COLS || !ROWS) fit();
+    running = true;
+    last = performance.now();
+    canvas.classList.add('is-active');
+    if (!rafId) rafId = requestAnimationFrame(frame);
+  }
+
+  window.BgFlowers = { start, pause, resume, replay, setPalette };
 })();
