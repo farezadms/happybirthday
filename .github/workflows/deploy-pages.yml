@@ -1,0 +1,64 @@
+name: Deploy GitHub Pages (with Private Material)
+
+on:
+  push:
+    branches: ["main"]
+  repository_dispatch:
+    types: [material-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Checkout Public Engine (happybirthday)
+        uses: actions/checkout@v4
+        with:
+          path: dist
+
+      - name: 2. Checkout Private Material Repo
+        if: ${{ vars.MATERIAL_REPO != '' && secrets.MATERIAL_TOKEN != '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.MATERIAL_REPO }}
+          token: ${{ secrets.MATERIAL_TOKEN }}
+          path: material
+
+      - name: 3. Gabungkan Material Privat ke Folder Build (Hanya di Runner)
+        run: |
+          if [ -d "material" ]; then
+            [ -f "material/data.js" ] && cp -f material/data.js dist/data.js
+            if [ -d "material/foto" ]; then
+              rm -rf dist/foto
+              cp -r material/foto dist/foto
+            fi
+            if [ -d "material/music" ]; then
+              rm -rf dist/music
+              cp -r material/music dist/music
+            fi
+          fi
+          rm -rf dist/.git dist/.github dist/editor.html dist/buka-editor.bat dist/editor-server.ps1 dist/githubpush.bat
+
+      - name: 4. Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: 5. Upload Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: 6. Deploy ke GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
