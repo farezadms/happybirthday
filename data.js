@@ -2,8 +2,8 @@
 window.BIRTHDAY_DATA = {
   "tema": "burgundy",
   "ucapan": "Selamat Ulang Tahun,",
-  "nama": "Irbah Fatin",
-  "musik": "music/happybirthday.mp3",
+  "nama": "Nama Kamu",
+  "musik": "music/Forever.mp3",
   "amplop": {
     "judul": "Ada sesuatu nih buat kamu",
     "subjudul": "Coba deh ketuk amplopnya :)",
@@ -56,26 +56,13 @@ window.BIRTHDAY_DATA = {
     "judul": "Doa & Harapan Kecil",
     "isi": "Selamat ulang tahun ya!\n\nSemoga di umur yang baru ini, langkahmu selalu dimudahkan, badan selalu sehat, dan hatimu terus dikelilingi hal-hal yang bikin tenang dan bahagia.\n\nTetap jadi versi terbaik dari dirimu yang hangat dan bikin orang sekitar nyaman. Semoga semua mimpi yang selama ini kamu simpan pelan-pelan ketemu jalannya buat terwujud satu per satu.\n\nMakasih ya sudah hadir dan bikin hari-hari terasa jauh lebih berarti :)",
     "pengirim": "Dari aku, dengan banyak doa baik",
-    "fotoPortrait": "foto/WhatsApp_Image_2026-12-26_at_15.07.31.jpeg",
+    "fotoPortrait": "foto/Tanda_Tanya_Logo.jpg",
     "labelPortrait": "Apa nihh..👀?",
     "portraitAscii": 100,
     "judulGaleriFoto": "Potongan Momen Favorit",
     "subjudulGaleriFoto": "Sentuh fotonya kalau mau lihat lebih dekat ya"
   },
-  "fotoDoa": [
-    {
-      "foto": "foto/20260820204420_1.jpg",
-      "caption": ""
-    },
-    {
-      "foto": "foto/20260820212246_1.jpg",
-      "caption": ""
-    },
-    {
-      "foto": "foto/20260820213132_1.jpg",
-      "caption": ""
-    }
-  ],
+  "fotoDoa": [],
   "penutup": {
     "teks": "Makasih udah baca wkwkwk :)",
     "tombolTutup": "Tutup Amplop",
