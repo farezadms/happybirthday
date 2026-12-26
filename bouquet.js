@@ -728,14 +728,14 @@
     const lineCount = greetingLayout.lines.length;
     const textRows = lineCount ? (lineCount * 7 + (lineCount - 1) * 2) : 0;
     const gapRows = lineCount ? 2 : 0;
-    const topPadRows = Math.max(3, Math.ceil(54 / cellH));    // ruang aman tombol ikon di atas
-    const botPadRows = Math.max(7, Math.ceil(92 / cellH));    // ruang aman tombol scroll di bawah agar nama tidak tertutup
-    const availFlowerRows = Math.max(36, rows - textRows - gapRows - topPadRows - botPadRows);
-    const sx = Math.min(cols / WORLD_W, (availFlowerRows * aspect) / WORLD_H) * 0.95;
+    const topPadRows = Math.max(3, Math.ceil(52 / cellH));    // ruang aman tombol ikon di atas
+    const botPadRows = Math.max(10, Math.ceil(132 / cellH));  // ruang aman tombol scroll di bawah agar tidak tenggelam
+    const availFlowerRows = Math.max(34, rows - textRows - gapRows - topPadRows - botPadRows);
+    const sx = Math.min(cols / WORLD_W, (availFlowerRows * aspect) / WORLD_H) * 0.92;
     const flowerRows = (WORLD_H * sx) / aspect;
     const totalRows = flowerRows + gapRows + textRows;
     const freeRows = Math.max(0, rows - topPadRows - botPadRows - totalRows);
-    const topOffset = topPadRows + freeRows * 0.45;
+    const topOffset = topPadRows + freeRows * 0.22;
 
     octx.setTransform(1, 0, 0, 1, 0, 0);
     octx.fillStyle = '#000';

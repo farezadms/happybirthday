@@ -1,4 +1,8 @@
 (() => {
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+  window.scrollTo(0, 0);
   'use strict';
 
   const DATA = window.BIRTHDAY_DATA || {};
@@ -149,6 +153,15 @@
   }
 
   let musicPlaying = false;
+  let musicFadeTimer = null;
+
+  function clearMusicFade() {
+    if (musicFadeTimer) {
+      clearInterval(musicFadeTimer);
+      musicFadeTimer = null;
+    }
+  }
+
   function updateMusicIcon() {
     if (!btnMusic) return;
     btnMusic.classList.toggle('is-muted', !musicPlaying);
@@ -158,6 +171,7 @@
 
   function startMusic() {
     if (!audioEl || !audioEl.src) return;
+    clearMusicFade();
     audioEl.loop = true;
     audioEl.volume = 0.05;
     const p = audioEl.play();
@@ -166,16 +180,38 @@
         musicPlaying = true;
         updateMusicIcon();
         let v = 0.05;
-        const iv = setInterval(() => {
+        musicFadeTimer = setInterval(() => {
           v = Math.min(0.85, v + 0.06);
           audioEl.volume = v;
-          if (v >= 0.85 || !musicPlaying) clearInterval(iv);
+          if (v >= 0.85 || !musicPlaying) clearMusicFade();
         }, 85);
       }).catch(() => {
         musicPlaying = false;
         updateMusicIcon();
       });
     }
+  }
+
+  function fadeOutMusic(durationMs = 950) {
+    if (!audioEl) return;
+    clearMusicFade();
+    if (audioEl.paused && !musicPlaying) return;
+    const startVol = audioEl.volume || 0.85;
+    const steps = 18;
+    const stepTime = Math.max(25, Math.round(durationMs / steps));
+    let step = 0;
+    musicFadeTimer = setInterval(() => {
+      step++;
+      const nextVol = Math.max(0, startVol * (1 - step / steps));
+      audioEl.volume = nextVol;
+      if (step >= steps || nextVol <= 0.005) {
+        clearMusicFade();
+        audioEl.volume = 0;
+        audioEl.pause();
+        musicPlaying = false;
+        updateMusicIcon();
+      }
+    }, stepTime);
   }
 
   btnMusic?.addEventListener('click', () => {
@@ -216,6 +252,7 @@
 
   function startFlowerStage() {
     cakeActive = false;
+    window.scrollTo(0, 0);
     document.body.classList.remove('is-cake-active');
     cakeOverlay?.classList.add('is-hidden');
     document.body.classList.remove('is-locked');
@@ -231,6 +268,7 @@
   function openEnvelope() {
     if (opened || closing) return;
     opened = true;
+    window.scrollTo(0, 0);
     startMusic();
     envOverlay?.classList.remove('is-closing');
     envOverlay?.classList.add('is-opening');
@@ -257,6 +295,7 @@
   function closeEnvelopeSequence() {
     if (closing) return;
     closing = true;
+    fadeOutMusic(950);
 
     // 1. Lipat & kecilkan seluruh halaman menuju tengah dengan lembut
     document.body.classList.add('is-wrapping');
@@ -288,6 +327,8 @@
       document.documentElement.style.backgroundColor = '#000';
     }, 950);
   }
+
+  window.addEventListener('pageshow', () => { if (!opened) window.scrollTo(0, 0); });
 
   window.addEventListener('envelope:closed', () => {
     closing = false;
