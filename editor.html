@@ -84,11 +84,8 @@
     </div>
     <div class="top-actions" style="flex-wrap:wrap;gap:8px;align-items:center;">
       <span id="mode-badge" class="mode-badge is-file">Memeriksa mode...</span>
-      <a href="index.html" target="_blank" class="btn" style="text-decoration:none;">â†— Buka Preview</a>
-      <button type="button" id="btn-save" class="btn btn-primary">ðŸ’¾ Simpan Lokal</button>
-      <div id="private-push-box" style="display:none;align-items:center;gap:6px;background:rgba(255,255,255,0.06);padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);">
-        <input type="text" id="target-repo" value="lokal" placeholder="material-happybirthday-nama" title="Nama repo privat tujuan" style="background:transparent;border:none;color:#fff;font-size:12px;width:195px;outline:none;padding:4px 6px;">
-        <button type="button" id="btn-push-private" class="btn" style="background:linear-gradient(135deg,#2ea043,#1f7a34);color:#fff;border:none;padding:7px 13px;font-size:12.5px;border-radius:999px;cursor:pointer;white-space:nowrap;">ðŸš€ Update Repo Privat</button>
+      <a href="index.html" target="_blank" class="btn" style="text-decoration:none;">↗ Buka Preview</a>
+      
       </div>
     </div>
   </header>
@@ -162,7 +159,7 @@
     <section class="panel">
       <h2>4. Linimasa Kenangan</h2>
       <div class="tip">
-        <strong>Auto-Salin Foto:</strong> Saat dibuka lewat <code>buka-editor.bat</code>, kamu bebas pilih foto dari folder mana saja di PC â€” foto otomatis disalin ke folder <code>foto/</code>!
+        <strong>Auto-Salin Foto:</strong> Saat dibuka lewat <code>buka-editor.bat</code>, kamu bebas pilih foto dari folder mana saja di PC — foto otomatis disalin ke folder <code>foto/</code>!
       </div>
       <div class="grid-2">
         <label>Label Atas (Eyebrow)
@@ -219,7 +216,7 @@
         <label>Foto Potret ASCII (Samping/Bawah Surat Doa)
           <div style="display:flex;gap:8px;align-items:center;">
             <input type="text" id="f-doa-portrait" placeholder="foto/potret.jpg (kosongkan = pakai foto pertama)" style="flex:1;">
-            <button type="button" id="btn-pick-portrait" class="btn" style="padding:8px 12px;white-space:nowrap;">ðŸ“· Pilih Foto</button>
+            <button type="button" id="btn-pick-portrait" class="btn" style="padding:8px 12px;white-space:nowrap;">📷 Pilih Foto</button>
             <input type="file" id="file-pick-portrait" accept="image/*" hidden>
           </div>
         </label>
@@ -227,7 +224,7 @@
           <input type="text" id="f-doa-portrait-label" placeholder="Apa nih..?">
         </label>
       </div>
-      <label>Tingkat ASCII Default Potret (<span id="f-doa-ascii-val">82</span>% â€” 0% = Foto Asli, 100% = Full ASCII)
+      <label>Tingkat ASCII Default Potret (<span id="f-doa-ascii-val">82</span>% — 0% = Foto Asli, 100% = Full ASCII)
         <input type="range" id="f-doa-ascii" min="0" max="100" value="82" style="width:100%;">
       </label>
       <div class="grid-2">
@@ -266,9 +263,9 @@
       const warn = document.getElementById('file-warning');
       if (isLocalServer) {
         badge.className = 'mode-badge is-live';
-        badge.textContent = 'â— Mode Lokal Aktif (Aman, tidak sentuh repo publik)';
+        badge.textContent = '● Mode Lokal Aktif (Aman, tidak sentuh repo publik)';
         const saveBtnEl = document.getElementById('btn-save');
-        if (saveBtnEl) saveBtnEl.textContent = 'ðŸ’¾ Simpan Lokal';
+        if (saveBtnEl) saveBtnEl.textContent = '💾 Simpan Lokal';
         const pushBox = document.getElementById('private-push-box');
         if (pushBox) pushBox.style.display = 'inline-flex';
         const targetRepoInput = document.getElementById('target-repo');
@@ -281,7 +278,7 @@
         }
       } else {
         badge.className = 'mode-badge is-file';
-        badge.textContent = 'â—‹ Mode File (Buka lewat buka-editor.bat)';
+        badge.textContent = '○ Mode File (Buka lewat buka-editor.bat)';
         if (warn) warn.hidden = false;
       }
 
@@ -313,20 +310,20 @@
       $('f-kue-sapaan').value = state.kue?.sapaan || 'Buat';
       $('f-kue-lanjut').value = state.kue?.tombolLanjut || 'Buka hadiahmu di sini';
       $('f-kue-ulang').value = state.kue?.tombolUlang || 'tiup ulang';
-      $('f-kue-pesan').value = state.kue?.pesanSetelahTiup || 'Semoga semua harapan baik yang baru aja kamu bisikkan pelan-pelan jadi nyata ya, {nama}. Sehat selalu, bahagia terus, dan makin keren di usia yang baru! â™¥';
+      $('f-kue-pesan').value = state.kue?.pesanSetelahTiup || 'Semoga semua harapan baik yang baru aja kamu bisikkan pelan-pelan jadi nyata ya, {nama}. Sehat selalu, bahagia terus, dan makin keren di usia yang baru! ♥';
 
       $('f-ucapan').value = state.ucapan || 'Selamat Ulang Tahun,';
       $('f-bunga-scroll').value = state.bunga?.tombolScroll || 'Scroll pelan ke bawah ya';
 
-      $('f-gal-eyebrow').value = state.galeri?.eyebrow || 'CERITA KITA Â· MOMEN SERU';
+      $('f-gal-eyebrow').value = state.galeri?.eyebrow || 'CERITA KITA · MOMEN SERU';
       $('f-gal-judul').value = state.galeri?.judul || 'Jejak Kecil yang Berarti';
       $('f-gal-sub').value = state.galeri?.subjudul || '';
       $('f-gal-swipe').value = state.galeri?.ajakanSwipe || 'Coba geser ke kiri, ada sesuatu :)';
       $('f-gal-btn').value = state.galeri?.tombolSwipe || 'Intip yuk';
 
-      $('f-doa-back').value = state.doa?.tombolKembali || 'â† Balik ke kenangan';
-      $('f-doa-banner').value = state.doa?.bannerCelebrate || "ðŸŽ‰ Let's Celebrate! ðŸŽ‰";
-      $('f-doa-tw').value = state.doa?.pesanTypewriter || 'Selamat ulang tahun, {nama}! Semoga hari ini penuh tawa, cinta, dan kue ðŸŽ‚ðŸ°ðŸŽ';
+      $('f-doa-back').value = state.doa?.tombolKembali || '← Balik ke kenangan';
+      $('f-doa-banner').value = state.doa?.bannerCelebrate || "🎉 Let's Celebrate! 🎉";
+      $('f-doa-tw').value = state.doa?.pesanTypewriter || 'Selamat ulang tahun, {nama}! Semoga hari ini penuh tawa, cinta, dan kue 🎂🍰🎁';
       $('f-doa-eyebrow').value = state.doa?.eyebrow || 'BUAT KAMU HARI INI';
       $('f-doa-judul').value = state.doa?.judul || 'Doa & Harapan Kecil';
       $('f-doa-isi').value = state.doa?.isi || '';
@@ -341,7 +338,7 @@
 
       $('f-pen-teks').value = state.penutup?.teks || 'Makasih udah baca wkwkwk :)';
       $('f-pen-tutup').value = state.penutup?.tombolTutup || 'Tutup Amplop';
-      $('f-pen-fx').value = state.penutup?.tombolKembangApi || 'âœ¦ Kembang api lagi';
+      $('f-pen-fx').value = state.penutup?.tombolKembangApi || '✦ Kembang api lagi';
 
       const themeGrid = $('theme-grid');
       function renderThemes() {
@@ -366,8 +363,8 @@
             <div class="mem-editor-head">
               <strong>Momen #${idx + 1}</strong>
               <div class="mini-btns">
-                <button type="button" class="btn" data-act="up" ${idx === 0 ? 'disabled' : ''}>â†‘</button>
-                <button type="button" class="btn" data-act="down" ${idx === state.kenangan.length - 1 ? 'disabled' : ''}>â†“</button>
+                <button type="button" class="btn" data-act="up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" class="btn" data-act="down" ${idx === state.kenangan.length - 1 ? 'disabled' : ''}>↓</button>
                 <button type="button" class="btn btn-danger" data-act="del">Hapus</button>
               </div>
             </div>
@@ -425,8 +422,8 @@
             <div class="mem-editor-head">
               <strong>Foto Polaroid #${idx + 1}</strong>
               <div class="mini-btns">
-                <button type="button" class="btn" data-act="up" ${idx === 0 ? 'disabled' : ''}>â†‘</button>
-                <button type="button" class="btn" data-act="down" ${idx === state.fotoDoa.length - 1 ? 'disabled' : ''}>â†“</button>
+                <button type="button" class="btn" data-act="up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" class="btn" data-act="down" ${idx === state.fotoDoa.length - 1 ? 'disabled' : ''}>↓</button>
                 <button type="button" class="btn btn-danger" data-act="del">Hapus</button>
               </div>
             </div>
@@ -485,7 +482,7 @@
             });
             if (res.ok) {
               const savedPath = (await res.text()).trim();
-              showToast('âœ“ Foto otomatis disalin ke ' + savedPath);
+              showToast('✓ Foto otomatis disalin ke ' + savedPath);
               return savedPath;
             }
           } catch {}
@@ -537,7 +534,7 @@
           },
           kenangan: state.kenangan.map(({ tanggal, judul, foto, narasi }) => ({ tanggal, judul, foto, narasi })),
           doa: {
-            tombolKembali: $('f-doa-back').value.trim() || 'â† Balik ke kenangan',
+            tombolKembali: $('f-doa-back').value.trim() || '← Balik ke kenangan',
             bannerCelebrate: $('f-doa-banner').value.trim(),
             pesanTypewriter: $('f-doa-tw').value.trim(),
             eyebrow: $('f-doa-eyebrow').value.trim(),
@@ -567,7 +564,7 @@
               body: content
             });
             if (res.ok) {
-              showToast('âœ“ Tersimpan lokal ke data.js! Klik "Buka Preview" untuk cek hasilnya.');
+              showToast('✓ Tersimpan lokal ke data.js! Klik "Buka Preview" untuk cek hasilnya.');
               return true;
             }
           } catch {}
@@ -584,7 +581,7 @@
             const writable = await savedFileHandle.createWritable();
             await writable.write(content);
             await writable.close();
-            showToast('âœ“ Tersimpan langsung ke data.js!');
+            showToast('✓ Tersimpan langsung ke data.js!');
             return;
           } catch (err) {
             if (err && err.name === 'AbortError') return;
@@ -625,14 +622,14 @@
 
         const origText = btnPushPrivate.textContent;
         btnPushPrivate.disabled = true;
-        btnPushPrivate.textContent = 'â³ Mengirim...';
+        btnPushPrivate.textContent = '⏳ Mengirim...';
         showToast('Sedang mengirim data.js & foto ke repo privat ' + repoName + '...');
 
         try {
           const res = await fetch('/push-private?repo=' + encodeURIComponent(repoName), { method: 'POST' });
           const txt = (await res.text()).trim();
           if (res.ok) {
-            showToast('âœ“ Sukses! Data masuk ke ' + repoName + '. Website update dalam ~1 menit.');
+            showToast('✓ Sukses! Data masuk ke ' + repoName + '. Website update dalam ~1 menit.');
           } else {
             showToast('Gagal push ke ' + repoName + ': ' + (txt || res.statusText));
           }
