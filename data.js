@@ -57,7 +57,7 @@ window.BIRTHDAY_DATA = {
     "isi": "Selamat ulang tahun ya!\n\nSemoga di umur yang baru ini, langkahmu selalu dimudahkan, badan selalu sehat, dan hatimu terus dikelilingi hal-hal yang bikin tenang dan bahagia.\n\nTetap jadi versi terbaik dari dirimu yang hangat dan bikin orang sekitar nyaman. Semoga semua mimpi yang selama ini kamu simpan pelan-pelan ketemu jalannya buat terwujud satu per satu.\n\nMakasih ya sudah hadir dan bikin hari-hari terasa jauh lebih berarti :)",
     "pengirim": "Dari aku, dengan banyak doa baik",
     "fotoPortrait": "foto/WhatsApp_Image_2026-12-26_at_15.07.31.jpeg",
-    "labelPortrait": "POTRET SPESIAL",
+    "labelPortrait": "Apa nihh..👀?",
     "portraitAscii": 82,
     "judulGaleriFoto": "Potongan Momen Favorit",
     "subjudulGaleriFoto": "Sentuh fotonya kalau mau lihat lebih dekat ya"
