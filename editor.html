@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor Ucapan Ulang Tahun</title>
+<style>
+  :root {
+    --bg: #fdf6f2; --card: #fff; --ink: #352128; --muted: #7a5c66;
+    --rose: #e05d82; --rose-dark: #c04368; --border: #eed7df;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255,255,255,0.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); padding: 14px 20px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  }
+  header h1 { margin: 0; font-size: 18px; }
+  header p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .mode-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .mode-badge.is-live { background: #dcfce7; color: #166534; }
+  .mode-badge.is-file { background: #fef3c7; color: #92400e; }
+  .file-warning {
+    max-width: 940px; margin: 16px auto 0; padding: 12px 16px;
+    border-radius: 12px; background: #fffbeb; border: 1px solid #fde68a;
+    color: #92400e; font-size: 13px;
+  }
+  .btn {
+    border: 1px solid var(--border); background: #fff; color: var(--ink);
+    padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn:hover { background: #fff2f6; }
+  .btn-primary { background: linear-gradient(135deg, var(--rose), #d98a5b); color: #fff; border: none; }
+  .btn-primary:hover { filter: brightness(1.05); }
+  .btn-danger { color: #b91c1c; border-color: #fecaca; background: #fff5f5; }
+  main { max-width: 940px; margin: 20px auto 80px; padding: 0 18px; display: grid; gap: 22px; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 10px 28px rgba(150,60,90,0.06); }
+  .panel h2 { margin: 0 0 14px; font-size: 16px; color: var(--rose-dark); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 12px; }
+  input[type="text"], textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+    font-family: inherit; font-size: 14px; color: var(--ink); background: #fffdfd;
+  }
+  textarea { resize: vertical; min-height: 76px; }
+  .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .theme-swatch {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border-radius: 12px; border: 2px solid var(--border); background: #fff; cursor: pointer; text-align: left;
+  }
+  .theme-swatch.is-active { border-color: var(--rose); box-shadow: 0 6px 18px rgba(224, 93, 130, 0.18); background: #fff7fa; }
+  .swatch-dot { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+  .theme-swatch strong { display: block; font-size: 13px; color: var(--ink); }
+  .theme-swatch span { display: block; font-size: 11px; color: var(--muted); }
+  .mem-editor-card { border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; background: #fffafb; }
+  .mem-editor-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .mem-editor-head strong { font-size: 14px; color: var(--rose-dark); }
+  .mini-btns { display: flex; gap: 6px; }
+  .mini-btns button { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .photo-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .photo-preview { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); background: #f5e6eb; }
+  .tip { font-size: 12px; color: var(--muted); background: #fff3f7; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px; }
+  .save-toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 99;
+    padding: 12px 18px; border-radius: 12px; background: #26171d; color: #fff;
+    font-size: 13px; font-weight: 600; box-shadow: 0 14px 30px rgba(0,0,0,0.22);
+    opacity: 0; transform: translateY(12px); pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .save-toast.is-show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Editor Ucapan Ulang Tahun (Semua Teks Editable)</h1>
+      <p>Edit semua teks, tema, foto, dan musik di sini lalu klik <strong>Simpan</strong>.</p>
+    </div>
+    <div class="top-actions" style="flex-wrap:wrap;gap:8px;align-items:center;">
+      <span id="mode-badge" class="mode-badge is-file">Memeriksa mode...</span>
+      <a href="index.html" target="_blank" class="btn" style="text-decoration:none;">↗ Buka Preview</a>
+      <button type="button" id="btn-save" class="btn btn-primary">💾 Simpan Lokal</button>
+      <div id="private-push-box" style="display:none;align-items:center;gap:6px;background:rgba(255,255,255,0.06);padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);">
+        <input type="text" id="target-repo" value="material-happybirthday-Fatin" placeholder="material-happybirthday-nama" title="Nama repo privat tujuan" style="background:transparent;border:none;color:#fff;font-size:12px;width:195px;outline:none;padding:4px 6px;">
+        <button type="button" id="btn-push-private" class="btn" style="background:linear-gradient(135deg,#2ea043,#1f7a34);color:#fff;border:none;padding:7px 13px;font-size:12.5px;border-radius:999px;cursor:pointer;white-space:nowrap;">🚀 Update Repo Privat</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="file-warning" class="file-warning" hidden>
+    <strong>Info Simpan Otomatis:</strong> Kamu membuka <code>editor.html</code> secara langsung (<code>file://</code>). Karena aturan keamanan browser, klik 2x file <strong><code>buka-editor.bat</code></strong> supaya tombol <strong>Simpan</strong> langsung menimpa <code>data.js</code> otomatis tanpa download!
+  </div>
+
+  <main>
+    <section class="panel">
+      <h2>1. Tema Warna, Nama Penerima, Musik &amp; Amplop</h2>
+      <div id="theme-grid" class="theme-grid"></div>
+      <div class="grid-2">
+        <label>Nama Penerima (muncul di Kue, Bunga &amp; Doa)
+          <input type="text" id="f-nama">
+        </label>
+        <label>Path File Musik (di folder music/)
+          <input type="text" id="f-musik" placeholder="music/happybirthday.mp3">
+        </label>
+        <label>Judul Halaman Amplop
+          <input type="text" id="f-amp-judul">
+        </label>
+        <label>Subjudul Halaman Amplop
+          <input type="text" id="f-amp-sub">
+        </label>
+        <label>Teks Tombol Buka Amplop
+          <input type="text" id="f-amp-tombol">
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Teks Kue Tiup Lilin (ASCII Cake)</h2>
+      <div class="grid-2">
+        <label>Judul Atas Kue
+          <input type="text" id="f-kue-judul">
+        </label>
+        <label>Petunjuk Tiup Lilin
+          <input type="text" id="f-kue-petunjuk">
+        </label>
+        <label>Teks Tombol Tiup Lilin
+          <input type="text" id="f-kue-tiup">
+        </label>
+        <label>Kata Sapaan Sebelum Nama (misal: Buat)
+          <input type="text" id="f-kue-sapaan">
+        </label>
+        <label>Teks Tombol Lanjut ke Hadiah
+          <input type="text" id="f-kue-lanjut">
+        </label>
+        <label>Teks Tombol Tiup Ulang
+          <input type="text" id="f-kue-ulang">
+        </label>
+      </div>
+      <label>Pesan Setelah Lilin Ditiup (pakai <code>{nama}</code> untuk otomatis isi nama)
+        <textarea id="f-kue-pesan" rows="3"></textarea>
+      </label>
+    </section>
+
+    <section class="panel">
+      <h2>3. Teks Halaman Bunga Lili ASCII</h2>
+      <div class="grid-2">
+        <label>Teks Ucapan di Bawah Bunga
+          <input type="text" id="f-ucapan">
+        </label>
+        <label>Teks Tombol Scroll ke Bawah
+          <input type="text" id="f-bunga-scroll">
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>4. Linimasa Kenangan</h2>
+      <div class="tip">
+        <strong>Auto-Salin Foto:</strong> Saat dibuka lewat <code>buka-editor.bat</code>, kamu bebas pilih foto dari folder mana saja di PC — foto otomatis disalin ke folder <code>foto/</code>!
+      </div>
+      <div class="grid-2">
+        <label>Label Atas (Eyebrow)
+          <input type="text" id="f-gal-eyebrow">
+        </label>
+        <label>Judul Galeri Kenangan
+          <input type="text" id="f-gal-judul">
+        </label>
+      </div>
+      <label>Subjudul Galeri Kenangan
+        <textarea id="f-gal-sub" rows="2"></textarea>
+      </label>
+      <div class="grid-2">
+        <label>Teks Ajakan Geser Kiri
+          <input type="text" id="f-gal-swipe">
+        </label>
+        <label>Teks Tombol Geser Kiri
+          <input type="text" id="f-gal-btn">
+        </label>
+      </div>
+
+      <div id="mem-editor-list"></div>
+      <button type="button" id="btn-add-mem" class="btn">+ Tambah Momen Kenangan</button>
+    </section>
+
+    <section class="panel">
+      <h2>5. Halaman Doa, Let's Celebrate &amp; Penutup</h2>
+      <div class="grid-2">
+        <label>Teks Tombol Kembali
+          <input type="text" id="f-doa-back">
+        </label>
+        <label>Banner Atas Animasi Menari (Let's Celebrate)
+          <input type="text" id="f-doa-banner">
+        </label>
+      </div>
+      <label>Teks Ketik di Bawah Karakter Menari (pakai <code>{nama}</code> untuk nama otomatis)
+        <input type="text" id="f-doa-tw">
+      </label>
+      <div class="grid-2">
+        <label>Label Atas Kartu Surat
+          <input type="text" id="f-doa-eyebrow">
+        </label>
+        <label>Judul Kartu Surat
+          <input type="text" id="f-doa-judul">
+        </label>
+      </div>
+      <label>Isi Doa &amp; Harapan
+        <textarea id="f-doa-isi" rows="7"></textarea>
+      </label>
+      <label>Penutup / Nama Pengirim
+        <input type="text" id="f-doa-sign">
+      </label>
+      <div class="grid-2" style="margin-top:12px;padding-top:12px;border-top:1px dashed rgba(255,255,255,0.12);">
+        <label>Foto Potret ASCII (Samping/Bawah Surat Doa)
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="f-doa-portrait" placeholder="foto/potret.jpg (kosongkan = pakai foto pertama)" style="flex:1;">
+            <button type="button" id="btn-pick-portrait" class="btn" style="padding:8px 12px;white-space:nowrap;">📷 Pilih Foto</button>
+            <input type="file" id="file-pick-portrait" accept="image/*" hidden>
+          </div>
+        </label>
+        <label>Label Atas Kartu Potret ASCII
+          <input type="text" id="f-doa-portrait-label" placeholder="Apa nih..?">
+        </label>
+      </div>
+      <label>Tingkat ASCII Default Potret (<span id="f-doa-ascii-val">82</span>% — 0% = Foto Asli, 100% = Full ASCII)
+        <input type="range" id="f-doa-ascii" min="0" max="100" value="82" style="width:100%;">
+      </label>
+      <div class="grid-2">
+        <label>Judul Galeri Foto Polaroid
+          <input type="text" id="f-doa-gtitle">
+        </label>
+        <label>Subjudul Galeri Foto Polaroid
+          <input type="text" id="f-doa-gsub">
+        </label>
+        <label>Teks Penutup Paling Bawah
+          <input type="text" id="f-pen-teks">
+        </label>
+        <label>Teks Tombol Tutup Amplop
+          <input type="text" id="f-pen-tutup">
+        </label>
+        <label>Teks Tombol Kembang Api
+          <input type="text" id="f-pen-fx">
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>6. Galeri Foto Polaroid di Bawah Doa (Maksimal 10 Foto)</h2>
+      <div id="doa-photo-list"></div>
+      <button type="button" id="btn-add-doa-photo" class="btn">+ Tambah Foto Polaroid (<span id="doa-photo-count">0</span>/10)</button>
+    </section>
+  </main>
+
+  <div id="save-toast" class="save-toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script>
+    (() => {
+      const isLocalServer = (location.protocol === 'http:' || location.protocol === 'https:');
+      const badge = document.getElementById('mode-badge');
+      const warn = document.getElementById('file-warning');
+      if (isLocalServer) {
+        badge.className = 'mode-badge is-live';
+        badge.textContent = '● Mode Lokal Aktif (Aman, tidak sentuh repo publik)';
+        const saveBtnEl = document.getElementById('btn-save');
+        if (saveBtnEl) saveBtnEl.textContent = '💾 Simpan Lokal';
+        const pushBox = document.getElementById('private-push-box');
+        if (pushBox) pushBox.style.display = 'inline-flex';
+        const targetRepoInput = document.getElementById('target-repo');
+        if (targetRepoInput) {
+          const savedRepo = localStorage.getItem('hb_target_private_repo');
+          if (savedRepo) targetRepoInput.value = savedRepo;
+          targetRepoInput.addEventListener('input', () => {
+            localStorage.setItem('hb_target_private_repo', targetRepoInput.value.trim());
+          });
+        }
+      } else {
+        badge.className = 'mode-badge is-file';
+        badge.textContent = '○ Mode File (Buka lewat buka-editor.bat)';
+        if (warn) warn.hidden = false;
+      }
+
+      const THEME_OPTIONS = [
+        { id: 'rose', name: 'Pastel Rose', desc: 'Pink hangat', grad: 'linear-gradient(135deg, #fde8ef, #e66b8d)' },
+        { id: 'peach', name: 'Peach Sunset', desc: 'Persik lembut', grad: 'linear-gradient(135deg, #fde6d4, #e87a54)' },
+        { id: 'lavender', name: 'Lavender Dream', desc: 'Ungu pastel', grad: 'linear-gradient(135deg, #ece5fc, #9b6ee6)' },
+        { id: 'sage', name: 'Sage Cream', desc: 'Hijau tenang', grad: 'linear-gradient(135deg, #e3f0e5, #5fa078)' },
+        { id: 'sky', name: 'Sky Pastel', desc: 'Biru muda', grad: 'linear-gradient(135deg, #e1effe, #5899e2)' },
+        { id: 'burgundy', name: 'Pastel Burgundy', desc: 'Merah anggur lembut', grad: 'linear-gradient(135deg, #f4e6ea, #9e3b56)' }
+      ];
+
+      const D = window.BIRTHDAY_DATA || {};
+      const state = JSON.parse(JSON.stringify(D));
+      if (!Array.isArray(state.kenangan)) state.kenangan = [];
+      if (!Array.isArray(state.fotoDoa)) state.fotoDoa = [];
+      if (!state.tema) state.tema = 'rose';
+
+      const $ = (id) => document.getElementById(id);
+      $('f-nama').value = state.nama || 'Nama Kamu';
+      $('f-musik').value = state.musik || 'music/happybirthday.mp3';
+      $('f-amp-judul').value = state.amplop?.judul || 'Ada sesuatu kecil buat kamu';
+      $('f-amp-sub').value = state.amplop?.subjudul || 'Coba deh ketuk amplopnya :)';
+      $('f-amp-tombol').value = state.amplop?.tombol || 'Buka yuk';
+
+      $('f-kue-judul').value = state.kue?.judulAtas || 'Happy Birthday';
+      $('f-kue-petunjuk').value = state.kue?.petunjuk || 'make a wish dulu, terus ketuk apinya buat tiup lilin :)';
+      $('f-kue-tiup').value = state.kue?.tombolTiup || 'tiup lilin ~ ~ ~';
+      $('f-kue-sapaan').value = state.kue?.sapaan || 'Buat';
+      $('f-kue-lanjut').value = state.kue?.tombolLanjut || 'Buka hadiahmu di sini';
+      $('f-kue-ulang').value = state.kue?.tombolUlang || 'tiup ulang';
+      $('f-kue-pesan').value = state.kue?.pesanSetelahTiup || 'Semoga semua harapan baik yang baru aja kamu bisikkan pelan-pelan jadi nyata ya, {nama}. Sehat selalu, bahagia terus, dan makin keren di usia yang baru! ♥';
+
+      $('f-ucapan').value = state.ucapan || 'Selamat Ulang Tahun,';
+      $('f-bunga-scroll').value = state.bunga?.tombolScroll || 'Scroll pelan ke bawah ya';
+
+      $('f-gal-eyebrow').value = state.galeri?.eyebrow || 'CERITA KITA · MOMEN SERU';
+      $('f-gal-judul').value = state.galeri?.judul || 'Jejak Kecil yang Berarti';
+      $('f-gal-sub').value = state.galeri?.subjudul || '';
+      $('f-gal-swipe').value = state.galeri?.ajakanSwipe || 'Coba geser ke kiri, ada sesuatu :)';
+      $('f-gal-btn').value = state.galeri?.tombolSwipe || 'Intip yuk';
+
+      $('f-doa-back').value = state.doa?.tombolKembali || '← Balik ke kenangan';
+      $('f-doa-banner').value = state.doa?.bannerCelebrate || "🎉 Let's Celebrate! 🎉";
+      $('f-doa-tw').value = state.doa?.pesanTypewriter || 'Selamat ulang tahun, {nama}! Semoga hari ini penuh tawa, cinta, dan kue 🎂🍰🎁';
+      $('f-doa-eyebrow').value = state.doa?.eyebrow || 'BUAT KAMU HARI INI';
+      $('f-doa-judul').value = state.doa?.judul || 'Doa & Harapan Kecil';
+      $('f-doa-isi').value = state.doa?.isi || '';
+      $('f-doa-sign').value = state.doa?.pengirim || '';
+      $('f-doa-portrait').value = state.doa?.fotoPortrait || '';
+      $('f-doa-portrait-label').value = state.doa?.labelPortrait || 'Apa nih..?';
+      const initAscii = Number.isFinite(Number(state.doa?.portraitAscii)) ? Number(state.doa.portraitAscii) : 82;
+      $('f-doa-ascii').value = String(initAscii);
+      $('f-doa-ascii-val').textContent = String(initAscii);
+      $('f-doa-gtitle').value = state.doa?.judulGaleriFoto || 'Potongan Momen Favorit';
+      $('f-doa-gsub').value = state.doa?.subjudulGaleriFoto || 'Sentuh fotonya kalau mau lihat lebih dekat ya';
+
+      $('f-pen-teks').value = state.penutup?.teks || 'Makasih udah baca wkwkwk :)';
+      $('f-pen-tutup').value = state.penutup?.tombolTutup || 'Tutup Amplop';
+      $('f-pen-fx').value = state.penutup?.tombolKembangApi || '✦ Kembang api lagi';
+
+      const themeGrid = $('theme-grid');
+      function renderThemes() {
+        themeGrid.innerHTML = '';
+        THEME_OPTIONS.forEach((t) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'theme-swatch' + (state.tema === t.id ? ' is-active' : '');
+          btn.innerHTML = `<span class="swatch-dot" style="background:${t.grad}"></span><div><strong>${t.name}</strong><span>${t.desc}</span></div>`;
+          btn.addEventListener('click', () => { state.tema = t.id; renderThemes(); });
+          themeGrid.appendChild(btn);
+        });
+      }
+
+      const listEl = $('mem-editor-list');
+      function renderList() {
+        listEl.innerHTML = '';
+        state.kenangan.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'mem-editor-card';
+          card.innerHTML = `
+            <div class="mem-editor-head">
+              <strong>Momen #${idx + 1}</strong>
+              <div class="mini-btns">
+                <button type="button" class="btn" data-act="up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" class="btn" data-act="down" ${idx === state.kenangan.length - 1 ? 'disabled' : ''}>↓</button>
+                <button type="button" class="btn btn-danger" data-act="del">Hapus</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <label>Tanggal / Bab Momen <input type="text" data-k="tanggal"></label>
+              <label>Judul Momen <input type="text" data-k="judul"></label>
+            </div>
+            <div class="photo-row">
+              <img class="photo-preview" src="${item._preview || item.foto || ''}" alt="" ${!(item._preview || item.foto) ? 'hidden' : ''}>
+              <div style="flex:1;min-width:220px;">
+                <label style="margin-bottom:6px;">Path Foto (folder foto/) <input type="text" data-k="foto" placeholder="foto/momen1.jpg"></label>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><input type="file" accept="image/*" data-act="pick"><button type="button" class="btn btn-danger" data-act="clear-photo" style="padding:5px 10px;font-size:12px;">Hapus Foto</button></div>
+              </div>
+            </div>
+            <label style="margin-bottom:0;">Narasi / Cerita <textarea data-k="narasi" rows="3"></textarea></label>
+          `;
+          card.querySelector('[data-k="tanggal"]').value = item.tanggal || '';
+          card.querySelector('[data-k="judul"]').value = item.judul || '';
+          card.querySelector('[data-k="foto"]').value = item.foto || '';
+          card.querySelector('[data-k="narasi"]').value = item.narasi || '';
+          card.querySelectorAll('[data-k]').forEach((inp) => {
+            inp.addEventListener('input', () => {
+              item[inp.dataset.k] = inp.value;
+              if (inp.dataset.k === 'foto') {
+                const img = card.querySelector('.photo-preview');
+                img.src = inp.value; img.hidden = !inp.value.trim();
+              }
+            });
+          });
+          card.querySelector('[data-act="pick"]').addEventListener('change', async (e) => {
+            const f = e.target.files?.[0]; if (!f) return;
+            item._preview = URL.createObjectURL(f);
+            item.foto = await handlePhotoUpload(f);
+            renderList();
+          });
+          card.querySelector('[data-act="up"]').addEventListener('click', () => { [state.kenangan[idx - 1], state.kenangan[idx]] = [state.kenangan[idx], state.kenangan[idx - 1]]; renderList(); });
+          card.querySelector('[data-act="down"]').addEventListener('click', () => { [state.kenangan[idx + 1], state.kenangan[idx]] = [state.kenangan[idx], state.kenangan[idx + 1]]; renderList(); });
+          card.querySelector('[data-act="clear-photo"]').addEventListener('click', () => { item.foto = ''; item._preview = ''; renderList(); });
+          card.querySelector('[data-act="del"]').addEventListener('click', () => { state.kenangan.splice(idx, 1); renderList(); });
+          listEl.appendChild(card);
+        });
+      }
+
+      const doaPhotoList = $('doa-photo-list');
+      const doaPhotoCount = $('doa-photo-count');
+      const btnAddDoaPhoto = $('btn-add-doa-photo');
+      function renderDoaPhotos() {
+        doaPhotoList.innerHTML = '';
+        doaPhotoCount.textContent = String(state.fotoDoa.length);
+        btnAddDoaPhoto.disabled = state.fotoDoa.length >= 10;
+        state.fotoDoa.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'mem-editor-card';
+          card.innerHTML = `
+            <div class="mem-editor-head">
+              <strong>Foto Polaroid #${idx + 1}</strong>
+              <div class="mini-btns">
+                <button type="button" class="btn" data-act="up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" class="btn" data-act="down" ${idx === state.fotoDoa.length - 1 ? 'disabled' : ''}>↓</button>
+                <button type="button" class="btn btn-danger" data-act="del">Hapus</button>
+              </div>
+            </div>
+            <div class="photo-row" style="margin-bottom:0;">
+              <img class="photo-preview" src="${item._preview || item.foto || ''}" alt="" ${!(item._preview || item.foto) ? 'hidden' : ''}>
+              <div style="flex:1;min-width:220px;">
+                <label style="margin-bottom:6px;">Path Foto (folder foto/) <input type="text" data-k="foto" placeholder="foto/fav1.jpg"></label>
+                <input type="file" accept="image/*" data-act="pick" style="margin-bottom:8px;">
+                <label style="margin-bottom:0;">Caption Singkat <input type="text" data-k="caption"></label>
+              </div>
+            </div>
+          `;
+          card.querySelector('[data-k="foto"]').value = item.foto || '';
+          card.querySelector('[data-k="caption"]').value = item.caption || '';
+          card.querySelectorAll('[data-k]').forEach((inp) => {
+            inp.addEventListener('input', () => {
+              item[inp.dataset.k] = inp.value;
+              if (inp.dataset.k === 'foto') {
+                const img = card.querySelector('.photo-preview');
+                img.src = inp.value; img.hidden = !inp.value.trim();
+              }
+            });
+          });
+          card.querySelector('[data-act="pick"]').addEventListener('change', async (e) => {
+            const f = e.target.files?.[0]; if (!f) return;
+            item._preview = URL.createObjectURL(f);
+            item.foto = await handlePhotoUpload(f);
+            renderDoaPhotos();
+          });
+          card.querySelector('[data-act="up"]').addEventListener('click', () => { [state.fotoDoa[idx - 1], state.fotoDoa[idx]] = [state.fotoDoa[idx], state.fotoDoa[idx - 1]]; renderDoaPhotos(); });
+          card.querySelector('[data-act="down"]').addEventListener('click', () => { [state.fotoDoa[idx + 1], state.fotoDoa[idx]] = [state.fotoDoa[idx], state.fotoDoa[idx + 1]]; renderDoaPhotos(); });
+          card.querySelector('[data-act="del"]').addEventListener('click', () => { state.fotoDoa.splice(idx, 1); renderDoaPhotos(); });
+          doaPhotoList.appendChild(card);
+        });
+      }
+
+      $('btn-add-mem').addEventListener('click', () => { state.kenangan.push({ tanggal: '', judul: '', foto: '', narasi: '' }); renderList(); });
+      $('f-doa-ascii')?.addEventListener('input', (e) => { $('f-doa-ascii-val').textContent = e.target.value; });
+      $('btn-pick-portrait')?.addEventListener('click', () => $('file-pick-portrait')?.click());
+      $('file-pick-portrait')?.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const p = await handlePhotoUpload(f);
+        $('f-doa-portrait').value = p;
+        e.target.value = '';
+      });
+      btnAddDoaPhoto.addEventListener('click', () => { if (state.fotoDoa.length >= 10) return; state.fotoDoa.push({ foto: '', caption: '' }); renderDoaPhotos(); });
+
+      async function handlePhotoUpload(file) {
+        const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        if (isLocalServer) {
+          try {
+            const res = await fetch('/upload-photo?name=' + encodeURIComponent(cleanName), {
+              method: 'POST',
+              body: file
+            });
+            if (res.ok) {
+              const savedPath = (await res.text()).trim();
+              showToast('✓ Foto otomatis disalin ke ' + savedPath);
+              return savedPath;
+            }
+          } catch {}
+        }
+        showToast('Info: Buka lewat buka-editor.bat agar foto otomatis disalin ke folder foto/!');
+        return 'foto/' + file.name;
+      }
+
+      let savedFileHandle = null;
+      let toastTimer = 0;
+      function showToast(msg) {
+        const t = $('save-toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('is-show'), 3600);
+      }
+
+      $('btn-save').addEventListener('click', async () => {
+        const clean = {
+          tema: state.tema || 'rose',
+          ucapan: $('f-ucapan').value.trim() || 'Selamat Ulang Tahun,',
+          nama: $('f-nama').value.trim() || 'Nama Kamu',
+          musik: $('f-musik').value.trim() || 'music/happybirthday.mp3',
+          amplop: {
+            judul: $('f-amp-judul').value.trim(),
+            subjudul: $('f-amp-sub').value.trim(),
+            tombol: $('f-amp-tombol').value.trim() || 'Buka yuk'
+          },
+          kue: {
+            judulAtas: $('f-kue-judul').value.trim() || 'Happy Birthday',
+            petunjuk: $('f-kue-petunjuk').value.trim(),
+            tombolTiup: $('f-kue-tiup').value.trim() || 'tiup lilin ~ ~ ~',
+            sapaan: $('f-kue-sapaan').value.trim() || 'Buat',
+            pesanSetelahTiup: $('f-kue-pesan').value.trim(),
+            tombolLanjut: $('f-kue-lanjut').value.trim() || 'Buka hadiahmu di sini',
+            tombolUlang: $('f-kue-ulang').value.trim() || 'tiup ulang'
+          },
+          bunga: {
+            tombolScroll: $('f-bunga-scroll').value.trim() || 'Scroll pelan ke bawah ya'
+          },
+          galeri: {
+            eyebrow: $('f-gal-eyebrow').value.trim(),
+            judul: $('f-gal-judul').value.trim(),
+            subjudul: $('f-gal-sub').value.trim(),
+            ajakanSwipe: $('f-gal-swipe').value.trim(),
+            tombolSwipe: $('f-gal-btn').value.trim() || 'Intip yuk'
+          },
+          kenangan: state.kenangan.map(({ tanggal, judul, foto, narasi }) => ({ tanggal, judul, foto, narasi })),
+          doa: {
+            tombolKembali: $('f-doa-back').value.trim() || '← Balik ke kenangan',
+            bannerCelebrate: $('f-doa-banner').value.trim(),
+            pesanTypewriter: $('f-doa-tw').value.trim(),
+            eyebrow: $('f-doa-eyebrow').value.trim(),
+            judul: $('f-doa-judul').value.trim(),
+            isi: $('f-doa-isi').value,
+            pengirim: $('f-doa-sign').value.trim(),
+            fotoPortrait: $('f-doa-portrait').value.trim(),
+            labelPortrait: $('f-doa-portrait-label').value.trim() || 'Apa nih..?',
+            portraitAscii: Number($('f-doa-ascii').value),
+            judulGaleriFoto: $('f-doa-gtitle').value.trim(),
+            subjudulGaleriFoto: $('f-doa-gsub').value.trim()
+          },
+          fotoDoa: state.fotoDoa.slice(0, 10).map(({ foto, caption }) => ({ foto, caption })),
+          penutup: {
+            teks: $('f-pen-teks').value.trim(),
+            tombolTutup: $('f-pen-tutup').value.trim() || 'Tutup Amplop',
+            tombolKembangApi: $('f-pen-fx').value.trim()
+          }
+        };
+        const content = '// Dihasilkan oleh editor.html\nwindow.BIRTHDAY_DATA = ' + JSON.stringify(clean, null, 2) + ';\n';
+
+        if (isLocalServer) {
+          try {
+            const res = await fetch('/save-data', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/javascript;charset=utf-8' },
+              body: content
+            });
+            if (res.ok) {
+              showToast('✓ Tersimpan lokal ke data.js! Klik "Buka Preview" untuk cek hasilnya.');
+              return true;
+            }
+          } catch {}
+        }
+
+        if (window.showSaveFilePicker) {
+          try {
+            if (!savedFileHandle) {
+              savedFileHandle = await window.showSaveFilePicker({
+                suggestedName: 'data.js',
+                types: [{ description: 'JavaScript Data', accept: { 'application/javascript': ['.js'] } }]
+              });
+            }
+            const writable = await savedFileHandle.createWritable();
+            await writable.write(content);
+            await writable.close();
+            showToast('✓ Tersimpan langsung ke data.js!');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            savedFileHandle = null;
+          }
+        }
+
+        const blob = new Blob([content], { type: 'application/javascript;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'data.js';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Buka lewat buka-editor.bat agar langsung menimpa tanpa download ya!');
+      });
+
+      renderThemes();
+      renderList();
+      renderDoaPhotos();
+
+      const btnPushPrivate = document.getElementById('btn-push-private');
+      btnPushPrivate?.addEventListener('click', async () => {
+        if (!isLocalServer) {
+          showToast('Buka lewat buka-editor.bat untuk fitur Update Repo Privat.');
+          return;
+        }
+        const repoInput = document.getElementById('target-repo');
+        const repoName = (repoInput?.value || '').trim();
+        if (!repoName) {
+          showToast('Masukkan nama repo privat tujuan dulu (contoh: material-happybirthday-Fatin).');
+          return;
+        }
+        localStorage.setItem('hb_target_private_repo', repoName);
+
+        // Simpan lokal dulu otomatis biar perubahan terbaru pasti ikut ter-upload
+        $('btn-save').click();
+        await new Promise((r) => setTimeout(r, 450));
+
+        const origText = btnPushPrivate.textContent;
+        btnPushPrivate.disabled = true;
+        btnPushPrivate.textContent = '⏳ Mengirim...';
+        showToast('Sedang mengirim data.js & foto ke repo privat ' + repoName + '...');
+
+        try {
+          const res = await fetch('/push-private?repo=' + encodeURIComponent(repoName), { method: 'POST' });
+          const txt = (await res.text()).trim();
+          if (res.ok) {
+            showToast('✓ Sukses! Data masuk ke ' + repoName + '. Website update dalam ~1 menit.');
+          } else {
+            showToast('Gagal push ke ' + repoName + ': ' + (txt || res.statusText));
+          }
+        } catch (err) {
+          showToast('Gagal menghubungi server lokal: ' + err.message);
+        } finally {
+          btnPushPrivate.disabled = false;
+          btnPushPrivate.textContent = origText;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
