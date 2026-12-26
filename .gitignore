@@ -48,3 +48,9 @@ push-material.*
 GITHUB/
 
 ANDROID/
+
+LOCAL-PRIVAT/
+foto/*
+!foto/.gitkeep
+music/*
+!music/.gitkeep
