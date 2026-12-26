@@ -19,7 +19,7 @@ window.BIRTHDAY_DATA = {
     "tombolUlang": "tiup ulang"
   },
   "bunga": {
-    "tombolScroll": "Scroll pelan ke bawah ya"
+    "tombolScroll": "Scroll 👇"
   },
   "galeri": {
     "eyebrow": "CERITA KITA · MOMEN SERU",
