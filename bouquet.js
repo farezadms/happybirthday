@@ -453,7 +453,129 @@
     }
   }
 
+
+  function drawBouquetWrapBack(g, pal) {
+    const p = easeOut(prog(T, 2.0, 2.5));
+    if (p <= 0.001) return;
+    g.save();
+    g.globalAlpha = clamp(p * 1.15, 0, 1);
+
+    const isBurg = pal.petal === '#b83b5e';
+    const isBlue = pal.petal === '#6eb8ff';
+    const paperOuter = isBurg ? '#5a2434' : isBlue ? '#283d59' : '#d8c2ab';
+    const paperInner = isBurg ? '#8a3d55' : isBlue ? '#4a6c94' : '#f4e6d6';
+    const paperEdge  = isBurg ? '#f2bfd0' : isBlue ? '#cbe4ff' : '#fff7ee';
+
+    const cx = 500;
+    const growY = lerp(940, 420, p);
+    const fanW  = lerp(70, 325, p);
+
+    g.beginPath();
+    g.moveTo(cx - 58, 1085);
+    g.quadraticCurveTo(cx - fanW * 0.92, lerp(880, 620, p), cx - fanW * 0.85, growY + 45);
+    g.quadraticCurveTo(cx - fanW * 0.35, growY - 25, cx, growY + 12);
+    g.quadraticCurveTo(cx + fanW * 0.35, growY - 25, cx + fanW * 0.85, growY + 45);
+    g.quadraticCurveTo(cx + fanW * 0.92, lerp(880, 620, p), cx + 58, 1085);
+    g.closePath();
+
+    const grad = g.createLinearGradient(cx, growY, cx, 1085);
+    grad.addColorStop(0, paperInner);
+    grad.addColorStop(0.65, paperOuter);
+    grad.addColorStop(1, '#2a1b18');
+    g.fillStyle = grad;
+    g.fill();
+
+    g.strokeStyle = paperEdge;
+    g.lineWidth = 4;
+    g.globalAlpha = 0.55 * p;
+    g.stroke();
+    g.restore();
+  }
+
+  function drawBouquetWrapFront(g, pal) {
+    const p = easeOut(prog(T, 2.7, 2.4));
+    if (p <= 0.001) return;
+
+    const isBurg = pal.petal === '#b83b5e';
+    const isBlue = pal.petal === '#6eb8ff';
+    const flapL = isBurg ? '#6e2a3f' : isBlue ? '#324d70' : '#e6d3be';
+    const flapR = isBurg ? '#82344c' : isBlue ? '#3e5e87' : '#f1e1ce';
+    const rim   = isBurg ? '#f5c4d4' : isBlue ? '#d4e9ff' : '#fff8f0';
+    const rib   = isBurg ? '#e65c84' : isBlue ? '#7ec0ff' : '#e87898';
+    const ribHi = isBurg ? '#ffd2df' : isBlue ? '#e3f3ff' : '#ffd8e4';
+
+    const cx = 500;
+    const topY = lerp(1040, 650, p);
+    const spread = lerp(45, 225, p);
+
+    g.save();
+    g.globalAlpha = clamp(p * 1.1, 0, 1);
+
+    g.beginPath();
+    g.moveTo(cx - 52, 1090);
+    g.quadraticCurveTo(cx - spread * 0.98, lerp(960, 770, p), cx - spread * 0.88, topY);
+    g.quadraticCurveTo(cx - spread * 0.12, topY + 65, cx + 65 * p, 920);
+    g.lineTo(cx + 35, 1090);
+    g.closePath();
+    g.fillStyle = flapL;
+    g.fill();
+    g.strokeStyle = rim;
+    g.lineWidth = 3.5;
+    g.stroke();
+
+    g.beginPath();
+    g.moveTo(cx + 52, 1090);
+    g.quadraticCurveTo(cx + spread * 0.98, lerp(960, 770, p), cx + spread * 0.88, topY + 12);
+    g.quadraticCurveTo(cx + spread * 0.10, topY + 75, cx - 58 * p, 925);
+    g.lineTo(cx - 35, 1090);
+    g.closePath();
+    g.fillStyle = flapR;
+    g.fill();
+    g.strokeStyle = rim;
+    g.lineWidth = 3.5;
+    g.stroke();
+
+    const rp = easeOut(prog(T, 4.1, 1.4));
+    if (rp > 0.001) {
+      g.globalAlpha = rp;
+      const ry = 875;
+      g.fillStyle = rib;
+      g.beginPath();
+      g.roundRect(cx - 64 * rp, ry - 14, 128 * rp, 28, 12);
+      g.fill();
+      g.strokeStyle = ribHi;
+      g.lineWidth = 2.5;
+      g.stroke();
+
+      g.strokeStyle = rib;
+      g.lineWidth = 14 * rp;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(cx - 12, ry + 8);
+      g.quadraticCurveTo(cx - 58 * rp, ry + 78 * rp, cx - 86 * rp, ry + 148 * rp);
+      g.moveTo(cx + 12, ry + 8);
+      g.quadraticCurveTo(cx + 58 * rp, ry + 78 * rp, cx + 88 * rp, ry + 145 * rp);
+      g.stroke();
+
+      g.fillStyle = rib;
+      g.beginPath();
+      g.ellipse(cx - 48 * rp, ry - 4, 44 * rp, 22 * rp, -0.28, 0, Math.PI * 2);
+      g.ellipse(cx + 48 * rp, ry - 4, 44 * rp, 22 * rp,  0.28, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = ribHi;
+      g.lineWidth = 2.5;
+      g.stroke();
+
+      g.fillStyle = ribHi;
+      g.beginPath();
+      g.arc(cx, ry, 14 * rp, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+  }
+
   function drawScene(g, S, pal) {
+    drawBouquetWrapBack(g, pal);
     drawRuscus(g, S);
     drawGyp(g, S, false);
     for (const st of S.stems) strokeCurve(g, st.pts, 0, stemProgress(st), 9, '#5a9a30');
@@ -462,6 +584,7 @@
     const sorted = S.buds.slice().sort((a, b) => budState(a).open - budState(b).open || (a.openAt - b.openAt || 0));
     for (const b of sorted) drawBud(g, b, pal);
     drawGyp(g, S, true);
+    drawBouquetWrapFront(g, pal);
   }
 
   // ---------- ascii renderer ----------
@@ -752,33 +875,36 @@
   }
 
   function spawnFirework(w, h) {
-    // Burst in upper/side areas so it frames the bouquet nicely
+    if (fwParticles.length > 340) return;
     const side = Math.random();
     let cx, cy;
-    if (side < 0.35) {
-      cx = w * (0.12 + Math.random() * 0.22);
-      cy = h * (0.12 + Math.random() * 0.38);
-    } else if (side < 0.7) {
-      cx = w * (0.66 + Math.random() * 0.22);
-      cy = h * (0.12 + Math.random() * 0.38);
+    if (side < 0.32) {
+      cx = w * (0.08 + Math.random() * 0.26);
+      cy = h * (0.10 + Math.random() * 0.44);
+    } else if (side < 0.64) {
+      cx = w * (0.66 + Math.random() * 0.26);
+      cy = h * (0.10 + Math.random() * 0.44);
     } else {
-      cx = w * (0.25 + Math.random() * 0.50);
-      cy = h * (0.08 + Math.random() * 0.20);
+      cx = w * (0.20 + Math.random() * 0.60);
+      cy = h * (0.06 + Math.random() * 0.28);
     }
     const baseColor = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
-    const count = 20 + Math.floor(Math.random() * 14);
+    const accentColor = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+    const isMobFw = w < 768;
+    const count = isMobFw ? (24 + Math.floor(Math.random() * 12)) : (34 + Math.floor(Math.random() * 18));
     for (let i = 0; i < count; i++) {
-      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
-      const spd = 28 + Math.random() * 72;
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+      const ring = i % 3 === 0 ? 0.55 : 1.0;
+      const spd = (36 + Math.random() * 88) * ring;
       fwParticles.push({
         x: cx,
         y: cy,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
         life: 0,
-        maxLife: 1.1 + Math.random() * 0.85,
-        size: 1.4 + Math.random() * 1.6,
-        color: Math.random() < 0.22 ? '#ffffff' : baseColor
+        maxLife: 1.15 + Math.random() * 0.95,
+        size: 1.6 + Math.random() * 2.0,
+        color: Math.random() < 0.20 ? '#ffffff' : (Math.random() < 0.32 ? accentColor : baseColor)
       });
     }
   }
@@ -787,7 +913,8 @@
     if (!fireflies.length && w > 0 && h > 0) initFireflies(w, h);
     if (T >= nextFwTime) {
       spawnFirework(w, h);
-      nextFwTime = T + 1.15 + Math.random() * 1.4;
+      if (Math.random() < 0.65) spawnFirework(w, h);
+      nextFwTime = T + 0.42 + Math.random() * 0.52;
     }
 
     sctx.save();

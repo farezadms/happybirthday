@@ -94,10 +94,10 @@
       <canvas id="bg-flowers-canvas" class="bg-flowers-canvas" aria-hidden="true"></canvas>
       <canvas id="screen"></canvas>
 
-      <button type="button" id="scroll-cue" class="scroll-cue">
+      <div id="scroll-cue" class="scroll-cue" aria-hidden="true">
         <span id="scroll-cue-text">Scroll pelan ke bawah ya</span>
         <span class="scroll-cue-arrow">↓</span>
-      </button>
+      </div>
     </section>
 
     <!-- JEMBATAN TRANSISI WARNA HALUS HITAM -> PASTEL -->
@@ -165,15 +165,15 @@
 
         <div id="portrait-card" class="portrait-card">
           <div class="card-top-bar">
-            <span id="portrait-label" class="mem-eyebrow">POTRET SPESIAL</span>
+            <span id="portrait-label" class="mem-eyebrow">Apa nih..?</span>
           </div>
           <div id="portrait-stage" class="portrait-stage" role="button" tabindex="0" aria-label="Ketuk untuk memperbesar potret">
             <canvas id="portrait-canvas" class="portrait-canvas"></canvas>
           </div>
           <div class="portrait-controls">
-            <span class="pc-label">Foto</span>
-            <input type="range" id="portrait-blend" class="pc-slider" min="0" max="100" value="82" aria-label="Atur tingkat ASCII atau Foto">
-            <span class="pc-label">ASCII</span>
+            <span class="pc-label">Tutup</span>
+            <input type="range" id="portrait-blend" class="pc-slider" min="0" max="100" value="18" aria-label="Seret ke kanan untuk melihat foto">
+            <span class="pc-label">Seret sini untuk reveal</span>
           </div>
         </div>
       </div>
@@ -221,16 +221,16 @@
     <div class="zoom-modal-backdrop" data-close="portrait"></div>
     <div class="zoom-modal-shell zoom-portrait-shell">
       <div class="zoom-modal-head">
-        <span id="portrait-modal-title" class="mem-eyebrow">POTRET SPESIAL</span>
+        <span id="portrait-modal-title" class="mem-eyebrow">Apa nih..?</span>
         <button type="button" id="portrait-modal-close" class="zoom-close-btn" aria-label="Tutup">&times;</button>
       </div>
       <div class="zoom-portrait-wrap">
         <canvas id="portrait-modal-canvas" class="portrait-modal-canvas"></canvas>
       </div>
       <div class="portrait-controls portrait-modal-controls">
-        <span class="pc-label">Foto Asli</span>
-        <input type="range" id="portrait-modal-blend" class="pc-slider" min="0" max="100" value="82" aria-label="Atur tingkat ASCII atau Foto">
-        <span class="pc-label">ASCII Art</span>
+        <span class="pc-label">Tutup</span>
+        <input type="range" id="portrait-modal-blend" class="pc-slider" min="0" max="100" value="18" aria-label="Seret ke kanan untuk melihat foto">
+        <span class="pc-label">Seret sini untuk reveal</span>
       </div>
     </div>
   </div>

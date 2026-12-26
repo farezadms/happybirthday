@@ -377,11 +377,7 @@
     scrollCue?.classList.add('is-visible');
   });
 
-  scrollCue?.addEventListener('click', () => {
-    if (!storyShell) return;
-    const targetY = storyShell.getBoundingClientRect().top + window.scrollY - 8;
-    smoothScrollTo(targetY, 1250);
-  });
+  // scrollCue sengaja non-klik: hanya bisa lanjut dengan scroll
 
   // ==================== 7. LIGHTBOX SHARED (KENANGAN + 10 FOTO DOA) ====================
   const zoomables = [];
@@ -747,13 +743,14 @@
   const portraitModal = document.getElementById('portrait-modal');
   const letterModal = document.getElementById('letter-modal');
 
-  const portraitLabelText = (doa.labelPortrait && doa.labelPortrait.trim()) ? doa.labelPortrait.trim() : 'POTRET SPESIAL';
+  const portraitLabelText = (doa.labelPortrait && doa.labelPortrait.trim()) ? doa.labelPortrait.trim() : 'Apa nih..?';
   setText('portrait-label', portraitLabelText);
   setText('portrait-modal-title', portraitLabelText);
 
-  const defaultBlendPct = Number.isFinite(Number(doa.portraitAscii)) ? Math.max(0, Math.min(100, Number(doa.portraitAscii))) : 82;
-  if (portraitBlend) portraitBlend.value = String(defaultBlendPct);
-  if (portraitModalBlend) portraitModalBlend.value = String(defaultBlendPct);
+  const defaultAsciiPct = Number.isFinite(Number(doa.portraitAscii)) ? Math.max(0, Math.min(100, Number(doa.portraitAscii))) : 82;
+  const defaultRevealPct = 100 - defaultAsciiPct;
+  if (portraitBlend) portraitBlend.value = String(defaultRevealPct);
+  if (portraitModalBlend) portraitModalBlend.value = String(defaultRevealPct);
 
   function resolvePortraitPhotoSrc() {
     if (doa.fotoPortrait && doa.fotoPortrait.trim()) return bustUrl(doa.fotoPortrait);
@@ -783,14 +780,14 @@
       inlinePortraitEngine = new window.PortraitAsciiEngine(portraitCanvas, {
         cols: isMobPort ? 64 : 78, rows: isMobPort ? 54 : 66,
         cellW: isMobPort ? 6.4 : 6.2, cellH: isMobPort ? 8.8 : 8.6,
-        asciiBlend: defaultBlendPct / 100
+        asciiBlend: defaultAsciiPct / 100
       });
     }
     if (portraitModalCanvas && !modalPortraitEngine) {
       modalPortraitEngine = new window.PortraitAsciiEngine(portraitModalCanvas, {
         cols: isMobPort ? 78 : 96, rows: isMobPort ? 64 : 78,
         cellW: 6.5, cellH: 9.0,
-        asciiBlend: defaultBlendPct / 100
+        asciiBlend: defaultAsciiPct / 100
       });
     }
     if (src && src !== portraitLoadedSrc) {
@@ -831,12 +828,13 @@
     }
   }
 
-  function syncBlend(pct) {
-    const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+  function syncBlend(revealPct) {
+    const clamped = Math.max(0, Math.min(100, Number(revealPct) || 0));
     if (portraitBlend && portraitBlend.value !== String(clamped)) portraitBlend.value = String(clamped);
     if (portraitModalBlend && portraitModalBlend.value !== String(clamped)) portraitModalBlend.value = String(clamped);
-    inlinePortraitEngine?.setAsciiBlend(clamped / 100);
-    modalPortraitEngine?.setAsciiBlend(clamped / 100);
+    const asciiVal = (100 - clamped) / 100;
+    inlinePortraitEngine?.setAsciiBlend(asciiVal);
+    modalPortraitEngine?.setAsciiBlend(asciiVal);
   }
 
   portraitBlend?.addEventListener('input', (e) => syncBlend(e.target.value));
