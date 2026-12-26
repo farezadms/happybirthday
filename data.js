@@ -1,10 +1,6 @@
-// =====================================================================
-// DATA UCAPAN ULANG TAHUN, TEMA & KENANGAN (SEMUA TEKS EDITABLE)
-// Klik 2x buka-editor.bat lalu tekan Simpan untuk langsung menimpa file ini.
-// =====================================================================
-
+// Dihasilkan oleh editor.html
 window.BIRTHDAY_DATA = {
-  "tema": "rose",
+  "tema": "burgundy",
   "ucapan": "Selamat Ulang Tahun,",
   "nama": "Nama Kamu",
   "musik": "music/happybirthday.mp3",
@@ -55,21 +51,34 @@ window.BIRTHDAY_DATA = {
   "doa": {
     "tombolKembali": "← Balik ke kenangan",
     "bannerCelebrate": "🎉 Let's Celebrate! 🎉",
-    "pesanTypewriter": "Selamat ulang tahun, {nama}! Semoga hari ini penuh tawa, cinta, dan kue 🎂🍰🎁",
+    "pesanTypewriter": "Selamat ulang tahun, {nama}! Semoga hari ini penuh kebahagiaan, rezeki dilancarkan, dan urusan dimudahkan :D",
     "eyebrow": "BUAT KAMU HARI INI",
     "judul": "Doa & Harapan Kecil",
     "isi": "Selamat ulang tahun ya!\n\nSemoga di umur yang baru ini, langkahmu selalu dimudahkan, badan selalu sehat, dan hatimu terus dikelilingi hal-hal yang bikin tenang dan bahagia.\n\nTetap jadi versi terbaik dari dirimu yang hangat dan bikin orang sekitar nyaman. Semoga semua mimpi yang selama ini kamu simpan pelan-pelan ketemu jalannya buat terwujud satu per satu.\n\nMakasih ya sudah hadir dan bikin hari-hari terasa jauh lebih berarti :)",
     "pengirim": "Dari aku, dengan banyak doa baik",
-    "judulGaleriFoto": "Potongan Momen Favorit",
-    "subjudulGaleriFoto": "Sentuh fotonya kalau mau lihat lebih dekat ya",
-    "fotoPortrait": "",
+    "fotoPortrait": "foto/20260820205339_1.jpg",
     "labelPortrait": "POTRET SPESIAL",
-    "portraitAscii": 82
+    "portraitAscii": 82,
+    "judulGaleriFoto": "Potongan Momen Favorit",
+    "subjudulGaleriFoto": "Sentuh fotonya kalau mau lihat lebih dekat ya"
   },
-  "fotoDoa": [],
+  "fotoDoa": [
+    {
+      "foto": "foto/20260820204420_1.jpg",
+      "caption": ""
+    },
+    {
+      "foto": "foto/20260820212246_1.jpg",
+      "caption": ""
+    },
+    {
+      "foto": "foto/20260820213132_1.jpg",
+      "caption": ""
+    }
+  ],
   "penutup": {
     "teks": "Makasih udah baca wkwkwk :)",
     "tombolTutup": "Tutup Amplop",
-    "tombolKembangApi": "✦ Kembang api lagi"
+    "tombolKembangApi": "Kasih kembang api"
   }
 };
