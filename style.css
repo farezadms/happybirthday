@@ -1605,3 +1605,406 @@ html[data-theme="burgundy"] {
   bottom: calc(max(22px, env(safe-area-inset-bottom, 16px)) + 12px) !important;
   z-index: 30 !important;
 }
+
+
+/* ==================== v12: BG 3D FLOWERS DI HALAMAN BUNGA ==================== */
+.bg-flowers-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(0.45px);
+  transition: opacity 1.8s ease;
+}
+.bg-flowers-canvas.is-active {
+  opacity: 0.34;
+}
+#screen {
+  position: relative;
+  z-index: 2;
+}
+
+/* ==================== v12: HALAMAN TERAKHIR GELAP + LATAR LAMPION ==================== */
+.wishes-drawer.is-lantern-dark {
+  background: #0b0409 !important;
+  color: #fceef2;
+}
+
+.lantern-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.88;
+}
+
+.lantern-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(168, 42, 78, 0.14), transparent 62%),
+    linear-gradient(180deg, rgba(10, 4, 9, 0.36) 0%, rgba(10, 4, 9, 0.56) 55%, rgba(8, 3, 8, 0.78) 100%);
+}
+
+.wishes-drawer.is-lantern-dark .wishes-wrap {
+  position: relative;
+  z-index: 2;
+  max-width: 1060px;
+}
+
+.wishes-drawer.is-lantern-dark .btn-soft {
+  background: rgba(255, 226, 200, 0.09);
+  color: #ffe8d6;
+  border: 1px solid rgba(255, 200, 150, 0.24);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.wishes-drawer.is-lantern-dark .btn-soft:hover {
+  background: rgba(255, 210, 165, 0.18);
+  border-color: rgba(255, 206, 146, 0.45);
+}
+
+.wishes-drawer.is-lantern-dark .hbl-stage {
+  background: rgba(24, 10, 18, 0.64);
+  border: 1px solid rgba(255, 198, 146, 0.22);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.wishes-drawer.is-lantern-dark .hbl-banner,
+.wishes-drawer.is-lantern-dark .hbl-dancer,
+.wishes-drawer.is-lantern-dark .hbl-typewriter {
+  color: #ffe9d6;
+}
+
+/* ==================== 1 BARIS: SURAT DOA + POTRET ASCII ==================== */
+.wishes-duo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.92fr);
+  gap: 20px;
+  align-items: stretch;
+  margin-bottom: 34px;
+}
+
+@media (max-width: 860px) {
+  .wishes-duo-row {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+.wishes-drawer.is-lantern-dark .wishes-card,
+.portrait-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(155deg, rgba(30, 12, 22, 0.78), rgba(16, 7, 14, 0.84));
+  border: 1px solid rgba(255, 196, 152, 0.24);
+  border-radius: 26px;
+  padding: clamp(20px, 3.2vw, 30px);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 224, 196, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fdf1f4;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+  margin: 0;
+}
+
+.wishes-drawer.is-lantern-dark .wishes-card {
+  cursor: pointer;
+}
+
+.wishes-drawer.is-lantern-dark .wishes-card:hover,
+.portrait-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 206, 156, 0.48);
+  box-shadow: 0 28px 62px rgba(0, 0, 0, 0.58), 0 0 28px rgba(226, 98, 122, 0.16);
+}
+
+.card-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.wishes-drawer.is-lantern-dark .mem-eyebrow {
+  color: #ffca8a;
+  background: rgba(255, 196, 132, 0.12);
+  border: 1px solid rgba(255, 196, 132, 0.25);
+  margin: 0;
+}
+
+.card-zoom-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 206, 156, 0.28);
+  background: rgba(255, 210, 170, 0.1);
+  color: #ffe5cc;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.card-zoom-pill:hover {
+  background: rgba(255, 204, 150, 0.22);
+  transform: scale(1.04);
+}
+
+.wishes-drawer.is-lantern-dark .wishes-title {
+  color: #fff2e8;
+  margin-top: 4px;
+}
+.wishes-drawer.is-lantern-dark .wishes-body {
+  color: rgba(255, 238, 242, 0.9);
+  flex: 1;
+}
+.wishes-drawer.is-lantern-dark .wishes-sign {
+  color: #ffca8a;
+}
+
+/* Portrait Stage & Slider */
+.portrait-stage {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0c050a;
+  border: 1px solid rgba(255, 198, 146, 0.22);
+  cursor: zoom-in;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.3s ease, transform 0.3s ease;
+}
+.portrait-stage:hover {
+  border-color: rgba(255, 212, 160, 0.55);
+}
+
+.portrait-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 84 / 92;
+}
+
+.portrait-tap-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(14, 6, 12, 0.72);
+  border: 1px solid rgba(255, 206, 156, 0.3);
+  color: #ffe7cf;
+  font-size: 11px;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  opacity: 0.88;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.portrait-stage:hover .portrait-tap-badge {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.portrait-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(255, 216, 180, 0.07);
+  border: 1px solid rgba(255, 200, 150, 0.16);
+}
+
+.pc-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #ffd7b0;
+  white-space: nowrap;
+}
+
+.pc-slider {
+  flex: 1;
+  accent-color: #ff9c6e;
+  cursor: pointer;
+  height: 5px;
+}
+
+.pc-replay {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 206, 156, 0.28);
+  background: rgba(255, 210, 170, 0.1);
+  color: #ffe5cc;
+  font-size: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s ease, background 0.2s ease;
+}
+.pc-replay:hover {
+  background: rgba(255, 206, 156, 0.24);
+  transform: rotate(180deg);
+}
+
+/* Dark-themed Collage Section & Close Envelope Box */
+.wishes-drawer.is-lantern-dark .collage-head h3 {
+  color: #fff0e4;
+}
+.wishes-drawer.is-lantern-dark .collage-head p {
+  color: rgba(255, 224, 210, 0.76);
+}
+.wishes-drawer.is-lantern-dark .polaroid-card {
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+}
+.wishes-drawer.is-lantern-dark .close-env-box {
+  background: rgba(24, 10, 18, 0.72);
+  border: 1px solid rgba(255, 198, 146, 0.22);
+  color: #ffe8dc;
+  backdrop-filter: blur(12px);
+}
+.wishes-drawer.is-lantern-dark .close-env-box p {
+  color: #ffe8dc;
+}
+.wishes-drawer.is-lantern-dark .btn-close-env {
+  background: linear-gradient(135deg, #c93b5b, #8e2441);
+  box-shadow: 0 10px 28px rgba(201, 59, 91, 0.38);
+}
+
+/* ==================== ZOOM MODALS (PORTRAIT & SURAT DOA) ==================== */
+.zoom-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.34s ease;
+}
+.zoom-modal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.zoom-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 2, 6, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.zoom-modal-shell {
+  position: relative;
+  z-index: 1;
+  width: min(94vw, 620px);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(160deg, rgba(32, 13, 24, 0.94), rgba(14, 6, 13, 0.96));
+  border: 1px solid rgba(255, 202, 154, 0.34);
+  border-radius: 26px;
+  padding: 20px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), 0 0 40px rgba(220, 86, 118, 0.18);
+  color: #fff0f4;
+  transform: scale(0.92) translateY(14px);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.zoom-modal.is-open .zoom-modal-shell {
+  transform: scale(1) translateY(0);
+}
+
+.zoom-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.zoom-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 206, 156, 0.3);
+  background: rgba(255, 210, 170, 0.1);
+  color: #ffe8d6;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.zoom-close-btn:hover {
+  background: rgba(255, 206, 156, 0.24);
+  transform: scale(1.06);
+}
+
+.zoom-portrait-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0c050a;
+  border: 1px solid rgba(255, 198, 146, 0.24);
+}
+.portrait-modal-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 64dvh;
+  width: auto;
+  height: auto;
+}
+
+.zoom-letter-shell {
+  width: min(94vw, 680px);
+  padding: clamp(22px, 4vw, 34px);
+}
+.zoom-letter-scroll {
+  overflow-y: auto;
+  max-height: 66dvh;
+  padding-right: 6px;
+}
+.zoom-letter-shell .wishes-title {
+  color: #fff2e8;
+  font-size: clamp(24px, 5vw, 34px);
+  margin: 4px 0 16px;
+}
+.zoom-letter-shell .wishes-body {
+  font-size: clamp(16px, 2.3vw, 18.5px);
+  line-height: 1.85;
+  color: rgba(255, 240, 244, 0.94);
+  text-align: justify !important;
+}
+.zoom-letter-shell .wishes-sign {
+  color: #ffca8a;
+  font-size: 16px;
+  margin-top: 22px;
+}

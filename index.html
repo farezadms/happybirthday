@@ -87,6 +87,7 @@
 
       </div>
 
+      <canvas id="bg-flowers-canvas" class="bg-flowers-canvas" aria-hidden="true"></canvas>
       <canvas id="screen"></canvas>
 
       <button type="button" id="scroll-cue" class="scroll-cue">
@@ -131,12 +132,9 @@
   </div>
 
   <!-- STAGE 4: PANEL SLIDE-IN SEAMLESS (GESER KIRI -> MUNCUL TANPA LOMPAT KE ATAS) -->
-  <aside id="wishes-drawer" class="wishes-drawer" aria-label="Doa dan Harapan" aria-hidden="true">
-      <div class="ambient-orbs" aria-hidden="true">
-        <span class="orb orb-1"></span>
-        <span class="orb orb-2"></span>
-        <span class="orb orb-3"></span>
-      </div>
+  <aside id="wishes-drawer" class="wishes-drawer is-lantern-dark" aria-label="Doa dan Harapan" aria-hidden="true">
+      <canvas id="lantern-bg-canvas" class="lantern-bg-canvas" aria-hidden="true"></canvas>
+      <div class="lantern-vignette" aria-hidden="true"></div>
     <div class="wishes-wrap">
       <div class="wishes-top-nav wishes-stagger" style="--stagger:0">
         <button type="button" id="btn-back-memories" class="btn-soft">← Balik ke kenangan</button>
@@ -150,13 +148,35 @@
         <div id="hbl-typewriter" class="hbl-typewriter"></div>
       </div>
 
-      <!-- SURAT DOA & HARAPAN -->
-      <article class="wishes-card wishes-stagger" style="--stagger:2">
-        <span id="wishes-eyebrow" class="mem-eyebrow">BUAT KAMU HARI INI</span>
-        <h2 id="wishes-title" class="wishes-title">Doa &amp; Harapan Kecil</h2>
-        <p id="wishes-body" class="wishes-body"></p>
-        <p id="wishes-sign" class="wishes-sign"></p>
-      </article>
+      <!-- BARIS UTAMA: SURAT DOA + POTRET ASCII & FOTO (1 BARIS DI DESKTOP, RAPI DI HP, BISA DIPERBESAR) -->
+      <div class="wishes-duo-row wishes-stagger" style="--stagger:2">
+        <article id="wishes-card" class="wishes-card" role="button" tabindex="0" aria-label="Ketuk untuk memperbesar surat doa">
+          <div class="card-top-bar">
+            <span id="wishes-eyebrow" class="mem-eyebrow">BUAT KAMU HARI INI</span>
+            <button type="button" id="btn-zoom-letter" class="card-zoom-pill" aria-label="Perbesar surat">⤢ Perbesar</button>
+          </div>
+          <h2 id="wishes-title" class="wishes-title">Doa &amp; Harapan Kecil</h2>
+          <p id="wishes-body" class="wishes-body"></p>
+          <p id="wishes-sign" class="wishes-sign"></p>
+        </article>
+
+        <div id="portrait-card" class="portrait-card">
+          <div class="card-top-bar">
+            <span id="portrait-label" class="mem-eyebrow">POTRET SPESIAL</span>
+            <button type="button" id="btn-zoom-portrait" class="card-zoom-pill" aria-label="Perbesar potret ASCII">⤢ Perbesar</button>
+          </div>
+          <div id="portrait-stage" class="portrait-stage" role="button" tabindex="0" aria-label="Ketuk untuk memperbesar potret">
+            <canvas id="portrait-canvas" class="portrait-canvas"></canvas>
+            <span class="portrait-tap-badge">Ketuk untuk perbesar ✨</span>
+          </div>
+          <div class="portrait-controls">
+            <span class="pc-label">Foto</span>
+            <input type="range" id="portrait-blend" class="pc-slider" min="0" max="100" value="82" aria-label="Atur tingkat ASCII atau Foto">
+            <span class="pc-label">ASCII</span>
+            <button type="button" id="btn-replay-portrait" class="pc-replay" title="Ulangi animasi potret" aria-label="Ulangi animasi potret">↻</button>
+          </div>
+        </div>
+      </div>
 
       <!-- GALERI FOTO POLAROID ESTETIK (MAKS 10 FOTO) -->
       <div id="collage-section" class="collage-section" hidden>
@@ -196,6 +216,42 @@
     <button type="button" id="lb-next" class="lb-nav lb-next" aria-label="Berikutnya">&#8250;</button>
   </div>
 
+  <!-- MODAL PERBESAR POTRET ASCII & FOTO -->
+  <div id="portrait-modal" class="zoom-modal" role="dialog" aria-modal="true" aria-label="Perbesar Potret ASCII">
+    <div class="zoom-modal-backdrop" data-close="portrait"></div>
+    <div class="zoom-modal-shell zoom-portrait-shell">
+      <div class="zoom-modal-head">
+        <span id="portrait-modal-title" class="mem-eyebrow">POTRET SPESIAL</span>
+        <button type="button" id="portrait-modal-close" class="zoom-close-btn" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="zoom-portrait-wrap">
+        <canvas id="portrait-modal-canvas" class="portrait-modal-canvas"></canvas>
+      </div>
+      <div class="portrait-controls portrait-modal-controls">
+        <span class="pc-label">Foto Asli</span>
+        <input type="range" id="portrait-modal-blend" class="pc-slider" min="0" max="100" value="82" aria-label="Atur tingkat ASCII atau Foto">
+        <span class="pc-label">ASCII Art</span>
+        <button type="button" id="btn-replay-portrait-modal" class="pc-replay" title="Ulangi animasi" aria-label="Ulangi animasi">↻</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PERBESAR SURAT DOA -->
+  <div id="letter-modal" class="zoom-modal" role="dialog" aria-modal="true" aria-label="Perbesar Surat Doa">
+    <div class="zoom-modal-backdrop" data-close="letter"></div>
+    <div class="zoom-modal-shell zoom-letter-shell">
+      <div class="zoom-modal-head">
+        <span id="letter-modal-eyebrow" class="mem-eyebrow">BUAT KAMU HARI INI</span>
+        <button type="button" id="letter-modal-close" class="zoom-close-btn" aria-label="Tutup">&times;</button>
+      </div>
+      <h2 id="letter-modal-title" class="wishes-title">Doa &amp; Harapan Kecil</h2>
+      <div class="zoom-letter-scroll">
+        <p id="letter-modal-body" class="wishes-body"></p>
+        <p id="letter-modal-sign" class="wishes-sign"></p>
+      </div>
+    </div>
+  </div>
+
   <script>
   (function () {
     var v = Date.now();
@@ -203,7 +259,10 @@
     var files = [
       'data.js?v=' + v,
       'envelope-ascii.js?v=' + v,
+      'bg-flowers.js?v=' + v,
       'bouquet.js?v=' + v,
+      'lantern-bg.js?v=' + v,
+      'portrait-ascii.js?v=' + v,
       'app.js?v=' + v
     ];
     function loadNext(i) {

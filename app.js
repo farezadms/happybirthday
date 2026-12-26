@@ -260,6 +260,7 @@
     btnMusic?.classList.add('is-shown');
     btnMusic?.classList.add('is-shown');
     window.AsciiBouquet?.start(0);
+    window.BgFlowers?.start();
     setTimeout(() => {
       if (cakeFrame && !cakeActive) cakeFrame.src = 'about:blank';
     }, 1100);
@@ -318,6 +319,9 @@
       wishesDrawer?.setAttribute('aria-hidden', 'true');
       stopDancer();
       window.AsciiBouquet?.pause();
+      window.BgFlowers?.pause();
+      window.LanternBg?.pause();
+      stopPortraitLoop();
       scrollCue?.classList.remove('is-visible');
       flowerBar?.classList.remove('is-shown');
       btnMusic?.classList.remove('is-shown');
@@ -353,10 +357,11 @@
   }
 
   // ==================== 6. KONTROL IKON HALAMAN BUNGA ====================
-  const PALETTE_DOTS = ['#f39ab2', '#ffffff', 'conic-gradient(#e3233a, #f08a2a, #e9c63c, #d24aa9, #e3233a)', '#6eb8ff'];
+  const PALETTE_DOTS = ['#f39ab2', '#ffffff', 'conic-gradient(#e3233a, #f08a2a, #e9c63c, #d24aa9, #e3233a)', '#6eb8ff', '#b83b5e'];
   btnPalette?.addEventListener('click', () => {
     if (!window.AsciiBouquet) return;
     const idx = window.AsciiBouquet.nextPalette();
+    window.BgFlowers?.setPalette(idx);
     if (paletteDot) paletteDot.style.background = PALETTE_DOTS[idx] || PALETTE_DOTS[0];
   });
 
@@ -364,6 +369,7 @@
     smoothScrollTo(0, 700);
     scrollCue?.classList.remove('is-visible');
     window.AsciiBouquet?.replay();
+    window.BgFlowers?.replay();
   });
 
   window.addEventListener('bouquet:typed', () => {
@@ -726,6 +732,148 @@
     });
   }
 
+
+  // ==================== 8B. LATAR LAMPION, POTRET ASCII & MODAL PERBESAR ====================
+  const portraitCanvas = document.getElementById('portrait-canvas');
+  const portraitModalCanvas = document.getElementById('portrait-modal-canvas');
+  const portraitBlend = document.getElementById('portrait-blend');
+  const portraitModalBlend = document.getElementById('portrait-modal-blend');
+  const portraitModal = document.getElementById('portrait-modal');
+  const letterModal = document.getElementById('letter-modal');
+
+  const portraitLabelText = (doa.labelPortrait && doa.labelPortrait.trim()) ? doa.labelPortrait.trim() : 'POTRET SPESIAL';
+  setText('portrait-label', portraitLabelText);
+  setText('portrait-modal-title', portraitLabelText);
+
+  const defaultBlendPct = Number.isFinite(Number(doa.portraitAscii)) ? Math.max(0, Math.min(100, Number(doa.portraitAscii))) : 82;
+  if (portraitBlend) portraitBlend.value = String(defaultBlendPct);
+  if (portraitModalBlend) portraitModalBlend.value = String(defaultBlendPct);
+
+  function resolvePortraitPhotoSrc() {
+    if (doa.fotoPortrait && doa.fotoPortrait.trim()) return bustUrl(doa.fotoPortrait);
+    if (Array.isArray(DATA.fotoDoa) && DATA.fotoDoa.length) {
+      const first = DATA.fotoDoa.find((x) => x && x.foto && x.foto.trim());
+      if (first) return bustUrl(first.foto);
+    }
+    if (Array.isArray(DATA.kenangan) && DATA.kenangan.length) {
+      const firstM = DATA.kenangan.find((x) => x && x.foto && x.foto.trim());
+      if (firstM) return bustUrl(firstM.foto);
+    }
+    return '';
+  }
+
+  let inlinePortraitEngine = null;
+  let modalPortraitEngine = null;
+  let portraitRaf = 0;
+  let portraitLast = 0;
+  let portraitT = 0;
+  let portraitLoadedSrc = '';
+
+  function ensurePortraitEngines() {
+    if (!window.PortraitAsciiEngine) return;
+    const src = resolvePortraitPhotoSrc();
+    if (portraitCanvas && !inlinePortraitEngine) {
+      inlinePortraitEngine = new window.PortraitAsciiEngine(portraitCanvas, {
+        cols: 78, rows: 66, cellW: 6.2, cellH: 8.6, asciiBlend: defaultBlendPct / 100
+      });
+    }
+    if (portraitModalCanvas && !modalPortraitEngine) {
+      modalPortraitEngine = new window.PortraitAsciiEngine(portraitModalCanvas, {
+        cols: 96, rows: 78, cellW: 6.6, cellH: 9.2, asciiBlend: defaultBlendPct / 100
+      });
+    }
+    if (src && src !== portraitLoadedSrc) {
+      portraitLoadedSrc = src;
+      inlinePortraitEngine?.loadImageSource(src);
+      modalPortraitEngine?.loadImageSource(src);
+    } else if (!src) {
+      inlinePortraitEngine?.loadImageSource('');
+      modalPortraitEngine?.loadImageSource('');
+    }
+  }
+
+  function startPortraitLoop() {
+    ensurePortraitEngines();
+    inlinePortraitEngine?.resetReveal();
+    if (portraitRaf) return;
+    portraitLast = performance.now();
+    const tick = (now) => {
+      portraitRaf = requestAnimationFrame(tick);
+      if (now - portraitLast < 32) return; // ~30 fps
+      const dt = Math.min((now - portraitLast) / 1000, 0.1);
+      portraitLast = now;
+      portraitT += dt;
+      inlinePortraitEngine?.render(portraitT, dt);
+      if (portraitModal?.classList.contains('is-open')) {
+        modalPortraitEngine?.render(portraitT, dt);
+      }
+    };
+    portraitRaf = requestAnimationFrame(tick);
+  }
+
+  function stopPortraitLoop() {
+    if (portraitRaf) {
+      cancelAnimationFrame(portraitRaf);
+      portraitRaf = 0;
+    }
+  }
+
+  function syncBlend(pct) {
+    const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (portraitBlend && portraitBlend.value !== String(clamped)) portraitBlend.value = String(clamped);
+    if (portraitModalBlend && portraitModalBlend.value !== String(clamped)) portraitModalBlend.value = String(clamped);
+    inlinePortraitEngine?.setAsciiBlend(clamped / 100);
+    modalPortraitEngine?.setAsciiBlend(clamped / 100);
+  }
+
+  portraitBlend?.addEventListener('input', (e) => syncBlend(e.target.value));
+  portraitModalBlend?.addEventListener('input', (e) => syncBlend(e.target.value));
+  document.getElementById('btn-replay-portrait')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    inlinePortraitEngine?.resetReveal();
+  });
+  document.getElementById('btn-replay-portrait-modal')?.addEventListener('click', () => {
+    modalPortraitEngine?.resetReveal();
+  });
+
+  function openPortraitModal() {
+    ensurePortraitEngines();
+    modalPortraitEngine?.resetReveal();
+    portraitModal?.classList.add('is-open');
+    startPortraitLoop();
+  }
+  function closePortraitModal() {
+    portraitModal?.classList.remove('is-open');
+  }
+
+  function openLetterModal() {
+    setText('letter-modal-eyebrow', document.getElementById('wishes-eyebrow')?.textContent || 'BUAT KAMU HARI INI');
+    setText('letter-modal-title', document.getElementById('wishes-title')?.textContent || 'Doa & Harapan Kecil');
+    setText('letter-modal-body', document.getElementById('wishes-body')?.textContent || '');
+    setText('letter-modal-sign', document.getElementById('wishes-sign')?.textContent || '');
+    letterModal?.classList.add('is-open');
+  }
+  function closeLetterModal() {
+    letterModal?.classList.remove('is-open');
+  }
+
+  document.getElementById('portrait-stage')?.addEventListener('click', openPortraitModal);
+  document.getElementById('btn-zoom-portrait')?.addEventListener('click', (e) => { e.stopPropagation(); openPortraitModal(); });
+  document.getElementById('portrait-modal-close')?.addEventListener('click', closePortraitModal);
+  document.querySelector('[data-close="portrait"]')?.addEventListener('click', closePortraitModal);
+
+  document.getElementById('wishes-card')?.addEventListener('click', openLetterModal);
+  document.getElementById('btn-zoom-letter')?.addEventListener('click', (e) => { e.stopPropagation(); openLetterModal(); });
+  document.getElementById('letter-modal-close')?.addEventListener('click', closeLetterModal);
+  document.querySelector('[data-close="letter"]')?.addEventListener('click', closeLetterModal);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closePortraitModal();
+      closeLetterModal();
+    }
+  });
+
   function openWishes() {
     if (!wishesDrawer) return;
     clearDrawerInlineStyles();
@@ -733,6 +881,8 @@
     document.body.classList.add('is-wishes-open');
     wishesDrawer.classList.add('is-open');
     wishesDrawer.setAttribute('aria-hidden', 'false');
+    window.LanternBg?.start();
+    startPortraitLoop();
     triggerWishesCascade();
     startDancer();
     setTimeout(revealCollageCards, 420);
@@ -741,9 +891,13 @@
   function closeWishes() {
     if (!wishesDrawer) return;
     clearDrawerInlineStyles();
+    closePortraitModal();
+    closeLetterModal();
     document.body.classList.remove('is-wishes-open');
     wishesDrawer.classList.remove('is-open');
     wishesDrawer.setAttribute('aria-hidden', 'true');
+    window.LanternBg?.pause();
+    stopPortraitLoop();
     stopDancer();
     setTimeout(() => {
       if (!document.body.classList.contains('is-wishes-open')) {

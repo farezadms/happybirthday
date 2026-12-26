@@ -30,6 +30,10 @@
       petal: '#6eb8ff', edge: '#ddf1ff', blush: '#8aaad9', throat: '#c6e5ff', vein: 'rgba(28,72,158,0.45)',
       anther: '#1d3b75', spots: true,
     },
+    { // deep velvety burgundy lilies
+      petal: '#b83b5e', edge: '#f5c2d1', blush: '#85223f', throat: '#e0b384', vein: 'rgba(65,10,28,0.52)',
+      anther: '#3a0d1b', spots: true,
+    },
   ];
 
   // ---------- helpers ----------
@@ -854,8 +858,7 @@
 
     const data = octx.getImageData(0, 0, cols, rows).data;
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sctx.fillStyle = '#000';
-    sctx.fillRect(0, 0, screen.width, screen.height);
+    sctx.clearRect(0, 0, screen.width, screen.height);
     drawFestiveBg(1 / FPS, screen.width / dpr, screen.height / dpr);
     // soft glow of the same image underneath the glyphs, like a CRT bloom
     sctx.save();
