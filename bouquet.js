@@ -455,120 +455,152 @@
 
 
   function drawBouquetWrapBack(g, pal) {
-    const p = easeOut(prog(T, 2.0, 2.5));
+    const p = easeOut(prog(T, 1.9, 2.3));
     if (p <= 0.001) return;
-    g.save();
-    g.globalAlpha = clamp(p * 1.15, 0, 1);
 
     const isBurg = pal.petal === '#b83b5e';
     const isBlue = pal.petal === '#6eb8ff';
-    const paperOuter = isBurg ? '#5a2434' : isBlue ? '#283d59' : '#d8c2ab';
-    const paperInner = isBurg ? '#8a3d55' : isBlue ? '#4a6c94' : '#f4e6d6';
+    const paperOuter = isBurg ? '#5a2434' : isBlue ? '#283d59' : '#cbb49c';
+    const paperInner = isBurg ? '#8a3d55' : isBlue ? '#4a6c94' : '#f1e2d1';
     const paperEdge  = isBurg ? '#f2bfd0' : isBlue ? '#cbe4ff' : '#fff7ee';
 
     const cx = 500;
-    const growY = lerp(940, 420, p);
-    const fanW  = lerp(70, 325, p);
+    const waistY = 855;
+    const bottomY = lerp(900, 1005, p); // berhenti di 1005 agar ujung tangkai hijau di bawah tetap nampak
+    const topY = lerp(840, 445, p);
+    const topW = lerp(75, 340, p);
+    const waistW = lerp(52, 66, p);
+    const skirtW = lerp(58, 128, p);
 
+    g.save();
+    g.globalAlpha = clamp(p * 1.12, 0, 1);
+
+    // Siluet buket organik: lebar & bergelombang di atas, menyempit di pinggang, sedikit mekar lagi di bawah
     g.beginPath();
-    g.moveTo(cx - 58, 1085);
-    g.quadraticCurveTo(cx - fanW * 0.92, lerp(880, 620, p), cx - fanW * 0.85, growY + 45);
-    g.quadraticCurveTo(cx - fanW * 0.35, growY - 25, cx, growY + 12);
-    g.quadraticCurveTo(cx + fanW * 0.35, growY - 25, cx + fanW * 0.85, growY + 45);
-    g.quadraticCurveTo(cx + fanW * 0.92, lerp(880, 620, p), cx + 58, 1085);
+    g.moveTo(cx - skirtW, bottomY);
+    g.quadraticCurveTo(cx - skirtW * 0.72, (bottomY + waistY) * 0.52, cx - waistW, waistY);
+    g.bezierCurveTo(cx - waistW * 1.45, 760, cx - topW * 1.04, 650, cx - topW * 0.94, topY + 65);
+    // Tepi atas bergelombang natural (bukan garis lurus/segitiga kaku)
+    g.quadraticCurveTo(cx - topW * 0.62, topY - 12, cx - topW * 0.28, topY + 18);
+    g.quadraticCurveTo(cx, topY - 22, cx + topW * 0.28, topY + 18);
+    g.quadraticCurveTo(cx + topW * 0.62, topY - 12, cx + topW * 0.94, topY + 65);
+    g.bezierCurveTo(cx + topW * 1.04, 650, cx + waistW * 1.45, 760, cx + waistW, waistY);
+    g.quadraticCurveTo(cx + skirtW * 0.72, (bottomY + waistY) * 0.52, cx + skirtW, bottomY);
+    // Ujung bawah kertas sedikit bergelombang agar tangkai terlihat alami keluar dari bawah
+    g.quadraticCurveTo(cx + skirtW * 0.45, bottomY + 18, cx, bottomY - 4);
+    g.quadraticCurveTo(cx - skirtW * 0.45, bottomY + 18, cx - skirtW, bottomY);
     g.closePath();
 
-    const grad = g.createLinearGradient(cx, growY, cx, 1085);
+    const grad = g.createLinearGradient(cx, topY, cx, bottomY);
     grad.addColorStop(0, paperInner);
-    grad.addColorStop(0.65, paperOuter);
-    grad.addColorStop(1, '#2a1b18');
+    grad.addColorStop(0.58, paperOuter);
+    grad.addColorStop(1, '#3b2922');
     g.fillStyle = grad;
     g.fill();
 
     g.strokeStyle = paperEdge;
-    g.lineWidth = 4;
-    g.globalAlpha = 0.55 * p;
+    g.lineWidth = 3.5;
+    g.globalAlpha = 0.52 * p;
     g.stroke();
     g.restore();
   }
 
   function drawBouquetWrapFront(g, pal) {
-    const p = easeOut(prog(T, 2.7, 2.4));
+    const p = easeOut(prog(T, 2.6, 2.2));
     if (p <= 0.001) return;
 
     const isBurg = pal.petal === '#b83b5e';
     const isBlue = pal.petal === '#6eb8ff';
-    const flapL = isBurg ? '#6e2a3f' : isBlue ? '#324d70' : '#e6d3be';
-    const flapR = isBurg ? '#82344c' : isBlue ? '#3e5e87' : '#f1e1ce';
+    const flapL = isBurg ? '#6e2a3f' : isBlue ? '#324d70' : '#dfcab4';
+    const flapR = isBurg ? '#82344c' : isBlue ? '#3e5e87' : '#eedecd';
     const rim   = isBurg ? '#f5c4d4' : isBlue ? '#d4e9ff' : '#fff8f0';
     const rib   = isBurg ? '#e65c84' : isBlue ? '#7ec0ff' : '#e87898';
     const ribHi = isBurg ? '#ffd2df' : isBlue ? '#e3f3ff' : '#ffd8e4';
 
     const cx = 500;
-    const topY = lerp(1040, 650, p);
-    const spread = lerp(45, 225, p);
+    const waistY = 855;
+    const bottomY = lerp(900, 1005, p);
+    const foldTopY = lerp(890, 675, p);
+    const spread = lerp(60, 235, p);
+    const waistW = lerp(52, 64, p);
+    const skirtW = lerp(56, 122, p);
 
     g.save();
     g.globalAlpha = clamp(p * 1.1, 0, 1);
 
+    // Lipatan kiri: terbuka sedikit di tengah atas biar batang & daun bagian atas tetap mengintip
     g.beginPath();
-    g.moveTo(cx - 52, 1090);
-    g.quadraticCurveTo(cx - spread * 0.98, lerp(960, 770, p), cx - spread * 0.88, topY);
-    g.quadraticCurveTo(cx - spread * 0.12, topY + 65, cx + 65 * p, 920);
-    g.lineTo(cx + 35, 1090);
+    g.moveTo(cx - skirtW * 0.96, bottomY);
+    g.quadraticCurveTo(cx - skirtW * 0.65, (bottomY + waistY) * 0.52, cx - waistW, waistY);
+    g.bezierCurveTo(cx - spread * 0.72, 795, cx - spread * 1.02, 735, cx - spread * 0.92, foldTopY);
+    g.quadraticCurveTo(cx - spread * 0.35, foldTopY + 38, cx + 28 * p, waistY + 12);
+    g.quadraticCurveTo(cx + 38 * p, (bottomY + waistY) * 0.55, cx + 18 * p, bottomY + 6);
+    g.quadraticCurveTo(cx - skirtW * 0.4, bottomY + 16, cx - skirtW * 0.96, bottomY);
     g.closePath();
     g.fillStyle = flapL;
     g.fill();
     g.strokeStyle = rim;
-    g.lineWidth = 3.5;
+    g.lineWidth = 3;
     g.stroke();
 
+    // Lipatan kanan: menyilang lembut di depan pinggang
     g.beginPath();
-    g.moveTo(cx + 52, 1090);
-    g.quadraticCurveTo(cx + spread * 0.98, lerp(960, 770, p), cx + spread * 0.88, topY + 12);
-    g.quadraticCurveTo(cx + spread * 0.10, topY + 75, cx - 58 * p, 925);
-    g.lineTo(cx - 35, 1090);
+    g.moveTo(cx + skirtW * 0.96, bottomY);
+    g.quadraticCurveTo(cx + skirtW * 0.65, (bottomY + waistY) * 0.52, cx + waistW, waistY);
+    g.bezierCurveTo(cx + spread * 0.72, 795, cx + spread * 1.02, 735, cx + spread * 0.92, foldTopY + 10);
+    g.quadraticCurveTo(cx + spread * 0.32, foldTopY + 46, cx - 26 * p, waistY + 14);
+    g.quadraticCurveTo(cx - 32 * p, (bottomY + waistY) * 0.55, cx - 12 * p, bottomY + 6);
+    g.quadraticCurveTo(cx + skirtW * 0.4, bottomY + 16, cx + skirtW * 0.96, bottomY);
     g.closePath();
     g.fillStyle = flapR;
     g.fill();
     g.strokeStyle = rim;
-    g.lineWidth = 3.5;
+    g.lineWidth = 3;
     g.stroke();
 
-    const rp = easeOut(prog(T, 4.1, 1.4));
+    // Animasi tali/pita mengikat pinggang buket (muncul setelah kertas menutup)
+    const rp = easeOut(prog(T, 4.0, 1.5));
     if (rp > 0.001) {
       g.globalAlpha = rp;
-      const ry = 875;
+      const ry = waistY;
+
+      // Tali melingkar mengikat pinggang
       g.fillStyle = rib;
       g.beginPath();
-      g.roundRect(cx - 64 * rp, ry - 14, 128 * rp, 28, 12);
+      g.roundRect(cx - (waistW + 6) * rp, ry - 15, (waistW + 6) * 2 * rp, 30, 13);
       g.fill();
       g.strokeStyle = ribHi;
       g.lineWidth = 2.5;
       g.stroke();
 
-      g.strokeStyle = rib;
-      g.lineWidth = 14 * rp;
-      g.lineCap = 'round';
-      g.beginPath();
-      g.moveTo(cx - 12, ry + 8);
-      g.quadraticCurveTo(cx - 58 * rp, ry + 78 * rp, cx - 86 * rp, ry + 148 * rp);
-      g.moveTo(cx + 12, ry + 8);
-      g.quadraticCurveTo(cx + 58 * rp, ry + 78 * rp, cx + 88 * rp, ry + 145 * rp);
-      g.stroke();
+      // Dua ujung tali pita menjuntai lembut ke bawah
+      const tailP = easeOut(prog(T, 4.5, 1.1));
+      if (tailP > 0.001) {
+        g.strokeStyle = rib;
+        g.lineWidth = 13 * tailP;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(cx - 10, ry + 10);
+        g.bezierCurveTo(cx - 42 * tailP, ry + 52 * tailP, cx - 72 * tailP, ry + 95 * tailP, cx - 88 * tailP, ry + 142 * tailP);
+        g.moveTo(cx + 10, ry + 10);
+        g.bezierCurveTo(cx + 42 * tailP, ry + 52 * tailP, cx + 72 * tailP, ry + 95 * tailP, cx + 88 * tailP, ry + 142 * tailP);
+        g.stroke();
+      }
 
+      // Simpul kupu-kupu pita kiri & kanan
       g.fillStyle = rib;
       g.beginPath();
-      g.ellipse(cx - 48 * rp, ry - 4, 44 * rp, 22 * rp, -0.28, 0, Math.PI * 2);
-      g.ellipse(cx + 48 * rp, ry - 4, 44 * rp, 22 * rp,  0.28, 0, Math.PI * 2);
+      g.ellipse(cx - 46 * rp, ry - 4, 42 * rp, 21 * rp, -0.30, 0, Math.PI * 2);
+      g.ellipse(cx + 46 * rp, ry - 4, 42 * rp, 21 * rp,  0.30, 0, Math.PI * 2);
       g.fill();
       g.strokeStyle = ribHi;
       g.lineWidth = 2.5;
       g.stroke();
 
+      // Simpul tengah
       g.fillStyle = ribHi;
       g.beginPath();
-      g.arc(cx, ry, 14 * rp, 0, Math.PI * 2);
+      g.arc(cx, ry, 13 * rp, 0, Math.PI * 2);
       g.fill();
     }
     g.restore();
