@@ -40,3 +40,5 @@ foto/
 githubpush.bat
 setup-github-sync.*
 push-material.*
+
+*.bat
