@@ -58,7 +58,7 @@ window.BIRTHDAY_DATA = {
     "pengirim": "Dari aku, dengan banyak doa baik",
     "fotoPortrait": "foto/WhatsApp_Image_2026-12-26_at_15.07.31.jpeg",
     "labelPortrait": "Apa nihh..👀?",
-    "portraitAscii": 82,
+    "portraitAscii": 100,
     "judulGaleriFoto": "Potongan Momen Favorit",
     "subjudulGaleriFoto": "Sentuh fotonya kalau mau lihat lebih dekat ya"
   },
