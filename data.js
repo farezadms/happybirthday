@@ -1,8 +1,12 @@
-// Dihasilkan oleh editor.html
+// =====================================================================
+// DATA UCAPAN ULANG TAHUN, TEMA & KENANGAN (SEMUA TEKS EDITABLE)
+// Klik 2x buka-editor.bat lalu tekan Simpan untuk langsung menimpa file ini.
+// =====================================================================
+
 window.BIRTHDAY_DATA = {
-  "tema": "burgundy",
+  "tema": "rose",
   "ucapan": "Selamat Ulang Tahun,",
-  "nama": "Aboba",
+  "nama": "Nama Kamu",
   "musik": "music/happybirthday.mp3",
   "amplop": {
     "judul": "Ada sesuatu kecil buat kamu",
@@ -19,7 +23,7 @@ window.BIRTHDAY_DATA = {
     "tombolUlang": "tiup ulang"
   },
   "bunga": {
-    "tombolScroll": "Scroll ke bawah yuk"
+    "tombolScroll": "Scroll pelan ke bawah ya"
   },
   "galeri": {
     "eyebrow": "CERITA KITA · MOMEN SERU",
@@ -46,16 +50,10 @@ window.BIRTHDAY_DATA = {
       "judul": "Selamat Bertumbuh Lebih Bahagia",
       "foto": "",
       "narasi": "Selamat ulang tahun ya! Semoga tahun ini makin banyak cerita indah, hal-hal baik yang datang tanpa diduga, dan senyum yang nggak pernah hilang."
-    },
-    {
-      "tanggal": "",
-      "judul": "",
-      "foto": "",
-      "narasi": ""
     }
   ],
   "doa": {
-    "tombolKembali": "Balik dulu",
+    "tombolKembali": "← Balik ke kenangan",
     "bannerCelebrate": "🎉 Let's Celebrate! 🎉",
     "pesanTypewriter": "Selamat ulang tahun, {nama}! Semoga hari ini penuh tawa, cinta, dan kue 🎂🍰🎁",
     "eyebrow": "BUAT KAMU HARI INI",
@@ -63,22 +61,12 @@ window.BIRTHDAY_DATA = {
     "isi": "Selamat ulang tahun ya!\n\nSemoga di umur yang baru ini, langkahmu selalu dimudahkan, badan selalu sehat, dan hatimu terus dikelilingi hal-hal yang bikin tenang dan bahagia.\n\nTetap jadi versi terbaik dari dirimu yang hangat dan bikin orang sekitar nyaman. Semoga semua mimpi yang selama ini kamu simpan pelan-pelan ketemu jalannya buat terwujud satu per satu.\n\nMakasih ya sudah hadir dan bikin hari-hari terasa jauh lebih berarti :)",
     "pengirim": "Dari aku, dengan banyak doa baik",
     "judulGaleriFoto": "Potongan Momen Favorit",
-    "subjudulGaleriFoto": "Sentuh fotonya kalau mau lihat lebih dekat ya"
+    "subjudulGaleriFoto": "Sentuh fotonya kalau mau lihat lebih dekat ya",
+    "fotoPortrait": "",
+    "labelPortrait": "POTRET SPESIAL",
+    "portraitAscii": 82
   },
-  "fotoDoa": [
-    {
-      "foto": "foto/supergrafis-blue.png",
-      "caption": "qwwq"
-    },
-    {
-      "foto": "foto/download.png",
-      "caption": "wqwqwqwqwq"
-    },
-    {
-      "foto": "foto/supergrafis-white.png",
-      "caption": " wdwedwedwedw wdwedwedwedw wdwedwedwedwwdwedwedwedw"
-    }
-  ],
+  "fotoDoa": [],
   "penutup": {
     "teks": "Makasih udah baca wkwkwk :)",
     "tombolTutup": "Tutup Amplop",
