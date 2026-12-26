@@ -13,6 +13,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+  html:not([data-theme-ready="1"]) #env-overlay { opacity: 0 !important; }
+  #env-overlay { transition: opacity 0.35s ease; }
+</style>
 </head>
 <body class="is-locked">
 
@@ -260,13 +264,34 @@
       'portrait-ascii.js?v=' + v,
       'app.js?v=' + v
     ];
+    function applyEarlyTheme() {
+      try {
+        var d = window.BIRTHDAY_DATA || {};
+        var q = new URLSearchParams(location.search);
+        var valid = ['rose', 'peach', 'lavender', 'sage', 'sky', 'burgundy'];
+        var t = q.get('theme') || d.tema || 'rose';
+        if (valid.indexOf(t) === -1) t = 'rose';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme-ready', '1');
+    }
+    setTimeout(function () {
+      document.documentElement.setAttribute('data-theme-ready', '1');
+    }, 1200);
+
     function loadNext(i) {
       if (i >= files.length) return;
       var s = document.createElement('script');
       s.src = files[i];
       s.async = false;
-      s.onload = function () { loadNext(i + 1); };
-      s.onerror = function () { loadNext(i + 1); };
+      s.onload = function () {
+        if (i === 0) applyEarlyTheme();
+        loadNext(i + 1);
+      };
+      s.onerror = function () {
+        if (i === 0) applyEarlyTheme();
+        loadNext(i + 1);
+      };
       document.body.appendChild(s);
     }
     loadNext(0);

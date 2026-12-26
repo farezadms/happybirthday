@@ -29,7 +29,7 @@ jobs:
           path: dist
 
       - name: 2. Checkout Private Material Repo
-        if: ${{ vars.MATERIAL_REPO != '' && secrets.MATERIAL_TOKEN != '' }}
+        if: ${{ vars.MATERIAL_REPO != '' }}
         uses: actions/checkout@v4
         with:
           repository: ${{ vars.MATERIAL_REPO }}
@@ -49,7 +49,7 @@ jobs:
               cp -r material/music dist/music
             fi
           fi
-          rm -rf dist/.git dist/.github dist/editor.html dist/buka-editor.bat dist/editor-server.ps1 dist/githubpush.bat
+          rm -rf dist/.git dist/.github dist/editor.html dist/buka-editor.bat dist/editor-server.ps1 dist/githubpush.bat dist/setup-github-sync.ps1 dist/setup-github-sync.bat dist/push-material.ps1 dist/push-material.bat
 
       - name: 4. Setup GitHub Pages
         uses: actions/configure-pages@v5

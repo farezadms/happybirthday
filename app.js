@@ -64,6 +64,7 @@
   const themeKey = THEMES[qParams.get('theme') || DATA.tema] ? (qParams.get('theme') || DATA.tema) : 'rose';
   const activeTheme = THEMES[themeKey];
   document.documentElement.dataset.theme = themeKey;
+  document.documentElement.setAttribute('data-theme-ready', '1');
   window.BIRTHDAY_THEME = activeTheme;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute('content', activeTheme.hex);
