@@ -722,6 +722,109 @@
     greetingLayout = buildGreetingLayout(Math.max(20, cols - 8));
   }
 
+
+  // ---------- festive background fireworks & fireflies ----------
+  const fwParticles = [];
+  const fireflies = [];
+  let nextFwTime = 0.6;
+  const FW_COLORS = ['#ff7aa8', '#ffd166', '#a8e6cf', '#90caf9', '#f4a261', '#e0aaff', '#ffffff'];
+
+  function initFireflies(w, h) {
+    fireflies.length = 0;
+    const count = Math.min(28, Math.max(14, Math.floor((w * h) / 22000)));
+    for (let i = 0; i < count; i++) {
+      fireflies.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.1 + Math.random() * 1.8,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -6 - Math.random() * 12,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.5 + Math.random() * 2.2,
+        color: FW_COLORS[i % FW_COLORS.length]
+      });
+    }
+  }
+
+  function spawnFirework(w, h) {
+    // Burst in upper/side areas so it frames the bouquet nicely
+    const side = Math.random();
+    let cx, cy;
+    if (side < 0.35) {
+      cx = w * (0.12 + Math.random() * 0.22);
+      cy = h * (0.12 + Math.random() * 0.38);
+    } else if (side < 0.7) {
+      cx = w * (0.66 + Math.random() * 0.22);
+      cy = h * (0.12 + Math.random() * 0.38);
+    } else {
+      cx = w * (0.25 + Math.random() * 0.50);
+      cy = h * (0.08 + Math.random() * 0.20);
+    }
+    const baseColor = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+    const count = 20 + Math.floor(Math.random() * 14);
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+      const spd = 28 + Math.random() * 72;
+      fwParticles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0,
+        maxLife: 1.1 + Math.random() * 0.85,
+        size: 1.4 + Math.random() * 1.6,
+        color: Math.random() < 0.22 ? '#ffffff' : baseColor
+      });
+    }
+  }
+
+  function drawFestiveBg(dt, w, h) {
+    if (!fireflies.length && w > 0 && h > 0) initFireflies(w, h);
+    if (T >= nextFwTime) {
+      spawnFirework(w, h);
+      nextFwTime = T + 1.15 + Math.random() * 1.4;
+    }
+
+    sctx.save();
+    // Drifting fireflies
+    for (let i = 0; i < fireflies.length; i++) {
+      const f = fireflies[i];
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      if (f.y < -10) { f.y = h + 10; f.x = Math.random() * w; }
+      if (f.x < -10) f.x = w + 10;
+      if (f.x > w + 10) f.x = -10;
+      const alpha = 0.22 + 0.45 * (0.5 + 0.5 * Math.sin(T * f.speed + f.phase));
+      sctx.globalAlpha = alpha;
+      sctx.fillStyle = f.color;
+      sctx.beginPath();
+      sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      sctx.fill();
+    }
+
+    // Fireworks particles
+    for (let i = fwParticles.length - 1; i >= 0; i--) {
+      const p = fwParticles[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        fwParticles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 42 * dt; // gentle gravity
+      p.vx *= 0.982;
+      p.vy *= 0.982;
+      const k = 1 - p.life / p.maxLife;
+      sctx.globalAlpha = Math.max(0, k * 0.82);
+      sctx.fillStyle = p.color;
+      sctx.beginPath();
+      sctx.arc(p.x, p.y, p.size * (0.45 + 0.55 * k), 0, Math.PI * 2);
+      sctx.fill();
+    }
+    sctx.restore();
+  }
+
   function render(S, pal) {
     // paint the scene into the low-res buffer, correcting for tall character cells
     const aspect = cellH / cellW;
@@ -753,6 +856,7 @@
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sctx.fillStyle = '#000';
     sctx.fillRect(0, 0, screen.width, screen.height);
+    drawFestiveBg(1 / FPS, screen.width / dpr, screen.height / dpr);
     // soft glow of the same image underneath the glyphs, like a CRT bloom
     sctx.save();
     sctx.globalAlpha = 0.42;
@@ -809,6 +913,9 @@
     started = true;
     paused = false;
     typedNotified = false;
+    nextFwTime = offsetSec + 0.5;
+    fwParticles.length = 0;
+    fireflies.length = 0;
     resize();
     t0 = performance.now() - offsetSec * 1000;
     last = 0;

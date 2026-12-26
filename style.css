@@ -216,8 +216,9 @@ body.is-wrapping .main-experience {
 .flower-section {
   position: relative;
   width: 100%;
+  height: 100svh;
   height: 100dvh;
-  min-height: 100vh;
+  min-height: 0;
   background: #000;
   overflow: hidden;
 }
@@ -1601,6 +1602,6 @@ html[data-theme="burgundy"] {
 }
 
 .scroll-cue {
-  bottom: calc(max(34px, env(safe-area-inset-bottom, 20px)) + 16px) !important;
+  bottom: calc(max(22px, env(safe-area-inset-bottom, 16px)) + 12px) !important;
   z-index: 30 !important;
 }
