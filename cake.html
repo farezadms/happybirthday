@@ -21,10 +21,10 @@ LAYOUT: one screen; hint + blow button at the bottom; the room dims and a letter
 :root{color-scheme:dark;--bg:#07040d;--ink:#f6e9dc;--gold:#ffc46b;--pink:#ff8fb3}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:16px/1.55 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;background:var(--bg);touch-action:manipulation;cursor:default}
-.hb{position:fixed;left:0;right:0;z-index:1;margin:0;text-align:center;font:400 clamp(22px,3.6vw,40px)/1.05 "Abril Fatface",Georgia,serif;color:var(--gold);text-shadow:0 0 18px rgba(255,170,80,.45);pointer-events:none;opacity:0;transform:translateY(-42px);transition:opacity .95s ease,transform .95s cubic-bezier(.22,1,.36,1)}.hb.is-dropped{opacity:1;transform:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;background:var(--bg);touch-action:manipulation;cursor:default;opacity:0;transform:scale(0.985);will-change:opacity,transform;transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1)}body.is-shown canvas{opacity:1;transform:none}
+.hb{position:fixed;left:0;right:0;z-index:1;margin:0;text-align:center;font:400 clamp(22px,3.6vw,40px)/1.05 "Abril Fatface",Georgia,serif;color:var(--gold);text-shadow:0 0 18px rgba(255,170,80,.45);pointer-events:none;opacity:0;will-change:opacity;transition:opacity .38s cubic-bezier(.22,1,.36,1)}body.is-shown .hb{opacity:1}body.is-shown .hb.dim{opacity:.35}
 .hb.dim{opacity:.35}
-.ui{position:fixed;left:0;right:0;bottom:calc(max(38px,env(safe-area-inset-bottom,20px)) + 16px);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .65s ease,transform .65s ease}.ui.is-ready{opacity:1;transform:none}
+.ui{position:fixed;left:0;right:0;bottom:calc(max(38px,env(safe-area-inset-bottom,20px)) + 16px);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;opacity:0;will-change:opacity;transition:opacity .38s cubic-bezier(.22,1,.36,1)}body.is-shown .ui{opacity:1}body.is-shown .ui.hide{opacity:0}
 .ui.hide{opacity:0}
 .hint{font-size:clamp(12px,1.6vw,14px);max-width:30em;color:#d9c7b8;opacity:.85;text-align:center;padding:0 16px;animation:breathe 3s ease-in-out infinite;pointer-events:auto;cursor:pointer}
 @keyframes breathe{50%{opacity:.45}}
@@ -194,9 +194,7 @@ function staticCol(x,y){
   if(pe2<1)return PLATE.map(v=>v*.55);
   if(y>C.tableY){
     const g=.82+.18*Math.sin(x*.035+Math.sin(y*.09)*2.2)+.06*h2(Math.floor(x/cw),Math.floor(y/chh));
-    const tc=[.36,.2,.12].map(v=>v*g*(1-.35*cl((y-C.tableY)/(C.H-C.tableY))));
-    tc._isTable=true;
-    return tc;
+    return [.36,.2,.12].map(v=>v*g*(1-.35*cl((y-C.tableY)/(C.H-C.tableY))));
   }
   return null;
 }
@@ -214,7 +212,7 @@ function titleMask(){
 function buildStatic(){
   for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){
     const p=j*COLS+i,c=staticCol((i+.5)*cw,(j+.5)*chh);
-    if(c){SM[p]=c._isTable?1:2;ST[p*3]=c[0];ST[p*3+1]=c[1];ST[p*3+2]=c[2];}else SM[p]=0;
+    if(c){SM[p]=1;ST[p*3]=c[0];ST[p*3+1]=c[1];ST[p*3+2]=c[2];}else SM[p]=0;
   }
   titleMask();
 }
@@ -227,7 +225,7 @@ function resize(){
   // cell size follows the cake: ~150 glyphs across it, capped for speed
   const cakeW=Lt.prx*2;
   cw=Math.max(1.6,Math.min(6,cakeW/240));
-  cw=Math.max(cw,Math.sqrt(VW*VH/2/60000));
+  cw=Math.max(cw,Math.sqrt(VW*VH/2/38000));
   chh=cw*2;
   COLS=Math.ceil(VW/cw);ROWS=Math.ceil(VH/chh);
   const N=COLS*ROWS;
@@ -243,7 +241,7 @@ function resize(){
 }
 
 /* ---------------- state ---------------- */
-let state='lit',tState=0,tIntroStart=-1,topDropped=false,uiShown=false,lean=0,ptr={x:-1e4,y:-1e4,t:-1e9},I=1,confetti=[],smoke=[],lastSmoke=0;
+let state='lit',tState=0,firstPainted=false,lean=0,ptr={x:-1e4,y:-1e4,t:-1e9},I=1,confetti=[],smoke=[],lastSmoke=0;
 const bulbs=[];
 function makeBulbs(){bulbs.length=0;const n=Math.max(8,Math.round(VW/70));for(let i=0;i<n;i++)bulbs.push({f:(i+.5)/n,c:[[1,.75,.35],[1,.45,.6],[.6,.85,1],[1,.9,.55],[.75,.6,1]][i%5],ph:Math.random()*TAU,sp:.8+Math.random()*1.6});}
 const garY=(x,t)=>Lt.H*.035+Lt.H*.07*(1-(2*x/Lt.W-1)**2)+Math.sin(t*.9+x*.004)*3;
@@ -313,18 +311,7 @@ function frame(){
   }
   lean+=(tgtLean-lean)*Math.min(1,dt*(state==='blowing'?10:4));
   const sway=reduce?0:Math.sin(t*1.7)*C.FH*.04+Math.sin(t*3.1)*C.FH*.02;
-  if(tIntroStart<0)tIntroStart=t;
-  const introT=reduce?99:(t-tIntroStart);
-  const pTable=reduce?1:sm(0.0,0.75,introT);
-  const pCake=reduce?1:sm(0.65,1.55,introT);
-  const pFlame=reduce?1:sm(1.15,1.85,introT);
-  const pTopRaw=reduce?1:cl((introT-1.35)/0.95);
-  const pTop=1-Math.pow(1-pTopRaw,3);
-  if(!topDropped&&introT>=1.35){topDropped=true;document.getElementById('hb')?.classList.add('is-dropped');}
-  if(!uiShown&&introT>=1.95){uiShown=true;document.getElementById('ui')?.classList.add('is-ready');}
-  const topDropGarland=(1-pTop)*(C.H*0.22);
-  const titleDropRows=Math.round((1-pTop)*(C.H*0.14)/Math.max(1,chh));
-  const L0=lean+sway,Iv=I*flick*pFlame;
+  const L0=lean+sway,Iv=I*flick;
   const dark=state==='out'?sm(0,1.2,t-tState):state==='relight'?1-sm(0,.7,t-tState):0;
   const amb=.66-.4*dark;
   // --- scene to colour buffer ---
@@ -339,22 +326,14 @@ function frame(){
       const x=(i+.5)*cw,dx=x-C.wx,dy=y-C.wy,d2=(dx*dx+dy*dy*1.2)/(C.R*C.R);
       const lightF=Iv*.75/(1+d2*1.2);
       let r,g,b;
-      const wBg=Iv*.06/(1+d2*2.5);
-      const bgR=bg0*1.2+wBg,bgG=bg0*.7+wBg*.58,bgB=bg0*1.6+wBg*.3;
       if(SM[p]){
-        const vis=SM[p]===1?pTable:pCake;
-        if(vis>0.001){
-          const l=amb+lightF,q=p*3;
-          const sr=ST[q]*l*(1+.1*lightF),sg=ST[q+1]*l*(1-.03*lightF),sb=ST[q+2]*l*(1-.18*lightF);
-          r=bgR+(sr-bgR)*vis;g=bgG+(sg-bgG)*vis;b=bgB+(sb-bgB)*vis;
-        }else{
-          r=bgR;g=bgG;b=bgB;
-        }
+        const l=amb+lightF,q=p*3;
+        r=ST[q]*l*(1+.1*lightF);g=ST[q+1]*l*(1-.03*lightF);b=ST[q+2]*l*(1-.18*lightF);
       }else{
-        r=bgR;g=bgG;b=bgB;
+        const w=Iv*.06/(1+d2*2.5);
+        r=bg0*1.2+w;g=bg0*.7+w*.58;b=bg0*1.6+w*.3;
       }
-      const srcJ=j+titleDropRows;
-      const ta=(pTop>0.001&&srcJ>=0&&srcJ<ROWS)?TA[srcJ*COLS+i]*pTop:0;
+      const ta=TA[p];
       if(ta>0){
         const s=.55+.45*Math.pow(.5+.5*Math.sin(x*.012-y*.004-shim*2.2),4);
         const base=mix([1,.78,.42],[1,.55,.72],cl((y-C.happyY)/(C.nidaY+C.fsN*.5-C.happyY)));
@@ -389,15 +368,13 @@ function frame(){
   OV.fill(0);
   const add=(px,py,rad,fn)=>{const i0=Math.max(0,Math.floor((px-rad)/cw)),i1=Math.min(COLS-1,Math.floor((px+rad)/cw)),j0=Math.max(0,Math.floor((py-rad)/chh)),j1=Math.min(ROWS-1,Math.floor((py+rad)/chh));
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot((i+.5)*cw-px,(j+.5)*chh-py);if(d<rad)fn((j*COLS+i)*3,d/rad);}};
-  // garland wire (turun perlahan dari atas)
-  if(pTop>0.001){
-    for(let i=0;i<COLS;i++){const x=(i+.5)*cw,y=garY(x,t)-topDropGarland,j=Math.floor(y/chh);if(j>=0&&j<ROWS){const p2=j*COLS+i;OV[p2]=XB+8;OC[p2*3]=.35*pTop;OC[p2*3+1]=.3*pTop;OC[p2*3+2]=.32*pTop;}}
-    const party=state==='out'?sm(.4,1.4,t-tState):0;
-    for(const bl of bulbs){
-      const x=bl.f*C.W,y=garY(x,t)-topDropGarland+chh*1.2,tw=reduce?1:.65+.35*Math.sin(t*bl.sp*2+bl.ph);
-      const k=(.55+.6*party)*tw*pTop,rad=cw*(3.2+2*party);
-      add(x,y,rad,(q,d)=>{const a=k*(1-d)**1.6*1.4;CB[q]+=bl.c[0]*a;CB[q+1]+=bl.c[1]*a;CB[q+2]+=bl.c[2]*a;});
-    }
+  // garland wire
+  for(let i=0;i<COLS;i++){const x=(i+.5)*cw,y=garY(x,t),j=Math.floor(y/chh);if(j>=0&&j<ROWS){const p2=j*COLS+i;OV[p2]=XB+8;OC[p2*3]=.35;OC[p2*3+1]=.3;OC[p2*3+2]=.32;}}
+  const party=state==='out'?sm(.4,1.4,t-tState):0;
+  for(const bl of bulbs){
+    const x=bl.f*C.W,y=garY(x,t)+chh*1.2,tw=reduce?1:.65+.35*Math.sin(t*bl.sp*2+bl.ph);
+    const k=(.55+.6*party)*tw,rad=cw*(3.2+2*party);
+    add(x,y,rad,(q,d)=>{const a=k*(1-d)**1.6*1.4;CB[q]+=bl.c[0]*a;CB[q+1]+=bl.c[1]*a;CB[q+2]+=bl.c[2]*a;});
   }
   smoke=smoke.filter(s=>t-s.b<3.4);
   for(const s of smoke){
@@ -434,6 +411,7 @@ function frame(){
   ctx.globalCompositeOperation='source-in';ctx.imageSmoothingEnabled=false;
   ctx.drawImage(colCv,0,0,COLS*cwp,ROWS*chp);
   ctx.globalCompositeOperation='source-over';
+  if(!firstPainted){firstPainted=true;requestAnimationFrame(()=>document.body.classList.add('is-shown'));}
   requestAnimationFrame(frame);
 }
 
@@ -447,18 +425,18 @@ function isOnCandleOrFlame(x,y){
 }
 cv.addEventListener('pointermove',e=>{
   setPtr(e.clientX,e.clientY);
-  cv.style.cursor=(state==='lit'&&uiShown&&isOnCandleOrFlame(e.clientX,e.clientY))?'pointer':'default';
+  cv.style.cursor=(state==='lit'&&firstPainted&&isOnCandleOrFlame(e.clientX,e.clientY))?'pointer':'default';
 });
 cv.addEventListener('pointerdown',e=>{
   setPtr(e.clientX,e.clientY);
-  if(state==='lit'&&uiShown&&isOnCandleOrFlame(e.clientX,e.clientY))blow();
+  if(state==='lit'&&firstPainted&&isOnCandleOrFlame(e.clientX,e.clientY))blow();
 });
 document.getElementById('blow').addEventListener('click',()=>{
-  if(!uiShown)return;
+  if(!firstPainted)return;
   ptr.x=Lt.wx-80;ptr.y=Lt.wy;ptr.t=now();blow();
 });
 document.querySelector('.hint')?.addEventListener('click',()=>{
-  if(!uiShown||state!=='lit')return;
+  if(!firstPainted||state!=='lit')return;
   ptr.x=Lt.wx-80;ptr.y=Lt.wy;ptr.t=now();blow();
 });
 document.getElementById('relight').addEventListener('click',relight);
@@ -474,11 +452,18 @@ document.getElementById('continue-flower')?.addEventListener('click', () => {
 
 window.__dbg={blow,relight,get state(){return state}};
   }
-  var s=document.createElement('script');
-  s.src='data.js?v='+Date.now();
-  s.onload=runCake;
-  s.onerror=runCake;
-  document.body.appendChild(s);
+  var parentData=null;
+  try{if(window.parent&&window.parent!==window&&window.parent.BIRTHDAY_DATA)parentData=window.parent.BIRTHDAY_DATA;}catch(e){}
+  if(parentData){
+    window.BIRTHDAY_DATA=parentData;
+    runCake();
+  }else{
+    var s=document.createElement('script');
+    s.src='data.js?v='+Date.now();
+    s.onload=runCake;
+    s.onerror=runCake;
+    document.body.appendChild(s);
+  }
 })();
 </script>
 </body>

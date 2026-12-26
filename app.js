@@ -239,6 +239,13 @@
   const cakeFrame = document.getElementById('cake-frame');
   let cakeActive = false;
 
+  let cakePreloaded = false;
+  function preloadCakeFrame() {
+    if (!cakeFrame || cakePreloaded) return;
+    cakePreloaded = true;
+    cakeFrame.src = `cake.html?n=${encodeURIComponent(recipientName)}&v=${CACHE_BUST}`;
+  }
+
   function showCakeStage() {
     if (!cakeOverlay || !cakeFrame) {
       startFlowerStage();
@@ -247,7 +254,10 @@
     cakeActive = true;
     document.body.classList.add('is-cake-active');
     btnMusic?.classList.add('is-shown');
-    cakeFrame.src = `cake.html?n=${encodeURIComponent(recipientName)}&v=${CACHE_BUST}`;
+    if (!cakePreloaded || !cakeFrame.src || cakeFrame.src === 'about:blank') {
+      cakePreloaded = true;
+      cakeFrame.src = `cake.html?n=${encodeURIComponent(recipientName)}&v=${CACHE_BUST}`;
+    }
     cakeOverlay.classList.remove('is-hidden');
   }
 
@@ -263,8 +273,11 @@
     window.AsciiBouquet?.start(0);
     window.BgFlowers?.start();
     setTimeout(() => {
-      if (cakeFrame && !cakeActive) cakeFrame.src = 'about:blank';
-    }, 1100);
+      if (cakeFrame && !cakeActive) {
+        cakeFrame.src = 'about:blank';
+        cakePreloaded = false;
+      }
+    }, 900);
   }
 
   function openEnvelope() {
@@ -276,10 +289,13 @@
     envOverlay?.classList.add('is-opening');
     window.AsciiEnvelope?.triggerOpen();
 
-    // Siapkan panggung kue ASCII full-screen tepat saat layar amplop selesai memudar ke gelap
+    // Preload cake.html SEKARANG (saat amplop masih terbuka) agar saat transisi kue langsung muncul tanpa loading!
+    preloadCakeFrame();
+
+    // Tampilkan panggung kue ASCII tepat saat amplop selesai memudar
     setTimeout(() => {
       showCakeStage();
-    }, 1750);
+    }, 1350);
   }
 
   window.addEventListener('envelope:done', () => {
