@@ -1,4 +1,4 @@
-// True-Color ASCII Portrait Engine (supports static images + animated GIFs up to 20s)
+// True-Color ASCII Portrait Engine (static images + animated GIFs up to 20s, all browsers)
 (() => {
   'use strict';
 
@@ -7,53 +7,44 @@
 
   function parseGifDurationsMs(buffer) {
     const bytes = new Uint8Array(buffer);
-    if (bytes.length < 13) return [];
-    // Check GIF87a / GIF89a header
-    if (bytes[0] !== 0x47 || bytes[1] !== 0x49 || bytes[2] !== 0x46) return [];
+    if (bytes.length < 13 || bytes[0] !== 0x47 || bytes[1] !== 0x49 || bytes[2] !== 0x46) return [];
 
     let pos = 10;
     const packed = bytes[pos];
     pos += 3;
-    if (packed & 0x80) {
-      const gctSize = 3 * (1 << ((packed & 0x07) + 1));
-      pos += gctSize;
-    }
+    if (packed & 0x80) pos += 3 * (1 << ((packed & 0x07) + 1));
 
     const durations = [];
     let currentDelay = 100;
 
     while (pos < bytes.length) {
       const blockId = bytes[pos++];
-      if (blockId === 0x3b) break; // Trailer
-      if (blockId === 0x21) { // Extension
+      if (blockId === 0x3b) break;
+      if (blockId === 0x21) {
         if (pos >= bytes.length) break;
         const label = bytes[pos++];
         if (label === 0xf9 && pos + 5 < bytes.length) {
           const blockSize = bytes[pos++];
           if (blockSize === 4) {
             const delayCs = bytes[pos + 1] | (bytes[pos + 2] << 8);
-            // Browsers clamp 0 or 1 centisecond delays to 100ms
             currentDelay = delayCs <= 1 ? 100 : delayCs * 10;
           }
           pos += blockSize;
           if (pos < bytes.length && bytes[pos] === 0x00) pos++;
         } else {
-          // Skip extension sub-blocks
           while (pos < bytes.length) {
             const subLen = bytes[pos++];
             if (subLen === 0) break;
             pos += subLen;
           }
         }
-      } else if (blockId === 0x2c) { // Image Descriptor
+      } else if (blockId === 0x2c) {
         if (pos + 9 > bytes.length) break;
         const imgPacked = bytes[pos + 8];
         pos += 9;
-        if (imgPacked & 0x80) {
-          pos += 3 * (1 << ((imgPacked & 0x07) + 1));
-        }
+        if (imgPacked & 0x80) pos += 3 * (1 << ((imgPacked & 0x07) + 1));
         if (pos >= bytes.length) break;
-        pos++; // LZW minimum code size
+        pos++;
         while (pos < bytes.length) {
           const subLen = bytes[pos++];
           if (subLen === 0) break;
@@ -84,13 +75,14 @@
       this.revealTime = 0;
       this._loadToken = 0;
 
-      // Animated GIF state
       this._gifDecoder = null;
       this._gifDurations = [];
       this._gifFrameCount = 0;
       this._gifFrameIdx = 0;
       this._gifAccumMs = 0;
       this._gifDecoding = false;
+      this._liveGifImg = null;
+      this._liveGifAccumMs = 0;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       this.dpr = dpr;
@@ -110,7 +102,6 @@
       this.photoCtx = this.photoCanvas.getContext('2d', { alpha: false });
       this.photoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Reusable sampler canvas (prevents per-frame allocations during GIF playback)
       this.sampler = document.createElement('canvas');
       this.sampler.width = this.cols;
       this.sampler.height = this.rows;
@@ -153,10 +144,15 @@
         try { this._gifDecoder.close(); } catch {}
         this._gifDecoder = null;
       }
+      if (this._liveGifImg && this._liveGifImg.parentNode) {
+        try { this._liveGifImg.parentNode.removeChild(this._liveGifImg); } catch {}
+      }
+      this._liveGifImg = null;
       this._gifDurations = [];
       this._gifFrameCount = 0;
       this._gifFrameIdx = 0;
       this._gifAccumMs = 0;
+      this._liveGifAccumMs = 0;
       this._gifDecoding = false;
     }
 
@@ -184,13 +180,22 @@
 
       return new Promise((resolve) => {
         const img = new Image();
-        img.crossOrigin = 'anonymous';
+        // Only set crossOrigin for external URLs; avoid breaking local/relative loads
+        if (/^https?:\/\//i.test(src) && !src.startsWith(location.origin)) {
+          img.crossOrigin = 'anonymous';
+        }
         img.onload = () => {
           if (token !== this._loadToken) { resolve(false); return; }
           try {
             this._bake(img);
             this.ready = true;
             this.revealTime = 0;
+            // Fallback live GIF animation for browsers without ImageDecoder
+            if (isGifUrl) {
+              img.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:2px;height:2px;opacity:0.01;pointer-events:none;';
+              document.body.appendChild(img);
+              this._liveGifImg = img;
+            }
             resolve(true);
           } catch {
             this.hasError = true;
@@ -238,7 +243,6 @@
         return true;
       }
 
-      // Cap playback frames at MAX_GIF_MS (20s)
       const cappedDurations = [];
       let sumMs = 0;
       for (let i = 0; i < totalFrames; i++) {
@@ -267,31 +271,38 @@
     }
 
     _stepGif(dt) {
-      if (!this._gifDecoder || this._gifFrameCount <= 1 || this._gifDecoding) return;
-      this._gifAccumMs += dt * 1000;
-      const curDur = this._gifDurations[this._gifFrameIdx] || 100;
-      if (this._gifAccumMs < curDur) return;
+      if (this._gifDecoder && this._gifFrameCount > 1 && !this._gifDecoding) {
+        this._gifAccumMs += dt * 1000;
+        const curDur = this._gifDurations[this._gifFrameIdx] || 100;
+        if (this._gifAccumMs < curDur) return;
 
-      while (this._gifAccumMs >= (this._gifDurations[this._gifFrameIdx] || 100)) {
-        this._gifAccumMs -= (this._gifDurations[this._gifFrameIdx] || 100);
-        this._gifFrameIdx = (this._gifFrameIdx + 1) % this._gifFrameCount;
-      }
-
-      const targetIdx = this._gifFrameIdx;
-      const token = this._loadToken;
-      this._gifDecoding = true;
-      this._gifDecoder.decode({ frameIndex: targetIdx }).then((res) => {
-        try {
-          if (token === this._loadToken && this._gifDecoder) {
-            this._bake(res.image);
-          }
-        } finally {
-          res.image.close();
-          this._gifDecoding = false;
+        while (this._gifAccumMs >= (this._gifDurations[this._gifFrameIdx] || 100)) {
+          this._gifAccumMs -= (this._gifDurations[this._gifFrameIdx] || 100);
+          this._gifFrameIdx = (this._gifFrameIdx + 1) % this._gifFrameCount;
         }
-      }).catch(() => {
-        this._gifDecoding = false;
-      });
+
+        const targetIdx = this._gifFrameIdx;
+        const token = this._loadToken;
+        this._gifDecoding = true;
+        this._gifDecoder.decode({ frameIndex: targetIdx }).then((res) => {
+          try {
+            if (token === this._loadToken && this._gifDecoder) {
+              this._bake(res.image);
+            }
+          } finally {
+            res.image.close();
+            this._gifDecoding = false;
+          }
+        }).catch(() => {
+          this._gifDecoding = false;
+        });
+      } else if (this._liveGifImg) {
+        this._liveGifAccumMs += dt * 1000;
+        if (this._liveGifAccumMs >= 70) {
+          this._liveGifAccumMs = 0;
+          try { this._bake(this._liveGifImg); } catch {}
+        }
+      }
     }
 
     _bake(img) {
@@ -384,7 +395,7 @@
         return;
       }
 
-      if (this._gifDecoder && this._gifFrameCount > 1) {
+      if ((this._gifDecoder && this._gifFrameCount > 1) || this._liveGifImg) {
         this._stepGif(dt);
       }
 
@@ -422,7 +433,6 @@
         ctx.restore();
       }
 
-      // Golden sparkles
       ctx.save();
       for (let i = 0; i < this.sparkles.length; i++) {
         const s = this.sparkles[i];
@@ -434,7 +444,6 @@
         ctx.fillRect(s.x - 0.6, s.y - s.size, 1.2, s.size * 2);
       }
 
-      // Drifting petals & hearts
       ctx.font = '12px sans-serif';
       for (let i = 0; i < this.petals.length; i++) {
         const p = this.petals[i];
@@ -445,7 +454,6 @@
         ctx.fillText(p.ch, px, py);
       }
 
-      // Subtle ornamental corner frame
       ctx.globalAlpha = 0.42;
       ctx.fillStyle = '#ffcf86';
       ctx.font = '600 10px "SF Mono", Menlo, monospace';
