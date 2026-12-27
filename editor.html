@@ -79,13 +79,13 @@
 <body>
   <header>
     <div>
-      <h1>Editor Ucapan Ulang Tahun (Semua Teks Editable)</h1>
-      <p>Edit semua teks, tema, foto, dan musik di sini lalu klik <strong>Simpan</strong>.</p>
+      <h1>Editor Ucapan</h1>
+      
     </div>
     <div class="top-actions" style="flex-wrap:wrap;gap:8px;align-items:center;">
-      <span id="mode-badge" class="mode-badge is-file">Memeriksa mode...</span>
-      <a href="index.html" target="_blank" class="btn" style="text-decoration:none;">↗ Buka Preview</a>
-      <button type="button" id="btn-save" class="btn btn-primary">💾 Simpan Lokal</button>
+      
+      <a href="index.html" target="_blank" class="btn" style="text-decoration:none;">Preview</a>
+      <button type="button" id="btn-save" class="btn btn-primary">Simpan</button>
       <div id="private-push-box" style="display:none;align-items:center;gap:6px;background:rgba(255,255,255,0.06);padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);">
         <input type="text" id="target-repo" value="lokal" placeholder="material-happybirthday-nama" title="Nama repo privat tujuan" style="background:transparent;border:none;color:#fff;font-size:12px;width:195px;outline:none;padding:4px 6px;">
         
@@ -219,7 +219,7 @@
         <label>Foto Potret ASCII (Samping/Bawah Surat Doa)
           <div style="display:flex;gap:8px;align-items:center;">
             <input type="text" id="f-doa-portrait" placeholder="foto/potret.jpg (kosongkan = pakai foto pertama)" style="flex:1;">
-            <button type="button" id="btn-pick-portrait" class="btn" style="padding:8px 12px;white-space:nowrap;">📷 Pilih Foto</button>
+            <button type="button" id="btn-pick-portrait" class="btn" style="padding:8px 12px;white-space:nowrap;">Pilih Foto</button>
             <input type="file" id="file-pick-portrait" accept="image/*" hidden>
           </div>
         </label>
@@ -265,10 +265,10 @@
       const badge = document.getElementById('mode-badge');
       const warn = document.getElementById('file-warning');
       if (isLocalServer) {
-        badge.className = 'mode-badge is-live';
-        badge.textContent = '● Mode Lokal Aktif (Aman, tidak sentuh repo publik)';
+        
+        
         const saveBtnEl = document.getElementById('btn-save');
-        if (saveBtnEl) saveBtnEl.textContent = '💾 Simpan Lokal';
+        if (saveBtnEl) saveBtnEl.textContent = 'Simpan';
         const pushBox = document.getElementById('private-push-box');
         if (pushBox) pushBox.style.display = 'inline-flex';
         const targetRepoInput = document.getElementById('target-repo');
@@ -280,8 +280,8 @@
           });
         }
       } else {
-        badge.className = 'mode-badge is-file';
-        badge.textContent = '○ Mode File (Buka lewat buka-editor.bat)';
+        
+        
         if (warn) warn.hidden = false;
       }
 
@@ -485,7 +485,7 @@
             });
             if (res.ok) {
               const savedPath = (await res.text()).trim();
-              showToast('✓ Foto otomatis disalin ke ' + savedPath);
+              showToast('Foto otomatis disalin ke ' + savedPath);
               return savedPath;
             }
           } catch {}
@@ -567,7 +567,7 @@
               body: content
             });
             if (res.ok) {
-              showToast('✓ Tersimpan lokal ke data.js! Klik "Buka Preview" untuk cek hasilnya.');
+              showToast('Tersimpan lokal ke data.js! Klik "Buka Preview" untuk cek hasilnya.');
               return true;
             }
           } catch {}
@@ -584,7 +584,7 @@
             const writable = await savedFileHandle.createWritable();
             await writable.write(content);
             await writable.close();
-            showToast('✓ Tersimpan langsung ke data.js!');
+            showToast('Tersimpan langsung ke data.js!');
             return;
           } catch (err) {
             if (err && err.name === 'AbortError') return;
@@ -632,7 +632,7 @@
           const res = await fetch('/push-private?repo=' + encodeURIComponent(repoName), { method: 'POST' });
           const txt = (await res.text()).trim();
           if (res.ok) {
-            showToast('✓ Sukses! Data masuk ke ' + repoName + '. Website update dalam ~1 menit.');
+            showToast('Sukses! Data masuk ke ' + repoName + '. Website update dalam ~1 menit.');
           } else {
             showToast('Gagal push ke ' + repoName + ': ' + (txt || res.statusText));
           }

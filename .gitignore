@@ -18,7 +18,6 @@ music/*
 
 # Blokir semua .bat pribadi kecuali buka-editor.bat untuk umum
 *.bat
-!buka-editor.bat
 
 # Arsip, backup, dan file sensitif
 *.zip
