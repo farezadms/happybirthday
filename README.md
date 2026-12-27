@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="<img width="1600" height="1088" alt="flower" src="https://github.com/user-attachments/assets/db378585-eb19-44e1-b842-1d96363d2efb" />" alt="ASCII Flower Bouquet" width="520">
+</p>
+
+
+
 # Happy Birthday - Interactive ASCII Greeting Web
 
 A lightweight, static, interactive birthday greeting web application built with vanilla HTML, CSS, and JavaScript. Features multi-stage ASCII animations, pastel themes, a timeline of memories, a wishes drawer with an ASCII portrait/GIF renderer, and automated GitHub Pages deployment.
