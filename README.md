@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="<img width="1600" height="1088" alt="flower" src="https://github.com/user-attachments/assets/db378585-eb19-44e1-b842-1d96363d2efb" />" alt="ASCII Flower Bouquet" width="520">
+  <img src="https://github.com/user-attachments/assets/db378585-eb19-44e1-b842-1d96363d2efb" alt="ASCII Flower Bouquet" width="520">
 </p>
 
 
