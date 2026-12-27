@@ -1,4 +1,4 @@
-# Happy Birthday — Interactive ASCII Greeting Web
+# Happy Birthday - Interactive ASCII Greeting Web
 
 A lightweight, static, interactive birthday greeting web application built with vanilla HTML, CSS, and JavaScript. Features multi-stage ASCII animations, pastel themes, a timeline of memories, a wishes drawer with an ASCII portrait/GIF renderer, and automated GitHub Pages deployment.
 
@@ -44,7 +44,7 @@ A lightweight, static, interactive birthday greeting web application built with 
 ## URL Parameters
 
 - `?n=Name` — Override the recipient name dynamically.
-- `?theme=rose|peach|lavender|sage|sky|burgundy` — Override the active color theme.
+- `?theme=rose|peach|lavender|sage|sky|burgundy` - Override the active color theme.
 - `?t=0` — Jump directly to the flower bouquet stage.
 
 ## Deployment (GitHub Pages)
