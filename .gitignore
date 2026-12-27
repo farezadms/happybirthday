@@ -1,0 +1,39 @@
+# ============================================================
+# PROTEKSI DATA PRIBADI & FOLDER KHUSUS (TIDAK IKUT KE GITHUB)
+# ============================================================
+LOCAL-PRIVAT/
+GITHUB/
+ANDROID/
+android-build/
+output-apk/
+dist-github/
+node_modules/
+
+# Simpan folder foto/ dan music/ kosong (.gitkeep), blokir semua isi pribadinya
+foto/*
+!foto/.gitkeep
+music/*
+!music/.gitkeep
+!music/README.txt
+
+# Blokir semua .bat pribadi kecuali buka-editor.bat untuk umum
+*.bat
+!buka-editor.bat
+
+# Arsip, backup, dan file sensitif
+*.zip
+*.rar
+*.7z
+*.bak
+*.log
+.env
+.env.*
+*.key
+*.keystore
+*.jks
+*.pem
+secrets/
+private/
+.DS_Store
+Thumbs.db
+desktop.ini
