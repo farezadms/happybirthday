@@ -1,6 +1,72 @@
-// True-Color ASCII Portrait Engine (adapted from flower-for-love, enhanced for inline + zoom modal)
+// True-Color ASCII Portrait Engine (supports static images + animated GIFs up to 20s)
 (() => {
+  'use strict';
+
   const PORTRAIT_RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+  const MAX_GIF_MS = 20000;
+
+  function parseGifDurationsMs(buffer) {
+    const bytes = new Uint8Array(buffer);
+    if (bytes.length < 13) return [];
+    // Check GIF87a / GIF89a header
+    if (bytes[0] !== 0x47 || bytes[1] !== 0x49 || bytes[2] !== 0x46) return [];
+
+    let pos = 10;
+    const packed = bytes[pos];
+    pos += 3;
+    if (packed & 0x80) {
+      const gctSize = 3 * (1 << ((packed & 0x07) + 1));
+      pos += gctSize;
+    }
+
+    const durations = [];
+    let currentDelay = 100;
+
+    while (pos < bytes.length) {
+      const blockId = bytes[pos++];
+      if (blockId === 0x3b) break; // Trailer
+      if (blockId === 0x21) { // Extension
+        if (pos >= bytes.length) break;
+        const label = bytes[pos++];
+        if (label === 0xf9 && pos + 5 < bytes.length) {
+          const blockSize = bytes[pos++];
+          if (blockSize === 4) {
+            const delayCs = bytes[pos + 1] | (bytes[pos + 2] << 8);
+            // Browsers clamp 0 or 1 centisecond delays to 100ms
+            currentDelay = delayCs <= 1 ? 100 : delayCs * 10;
+          }
+          pos += blockSize;
+          if (pos < bytes.length && bytes[pos] === 0x00) pos++;
+        } else {
+          // Skip extension sub-blocks
+          while (pos < bytes.length) {
+            const subLen = bytes[pos++];
+            if (subLen === 0) break;
+            pos += subLen;
+          }
+        }
+      } else if (blockId === 0x2c) { // Image Descriptor
+        if (pos + 9 > bytes.length) break;
+        const imgPacked = bytes[pos + 8];
+        pos += 9;
+        if (imgPacked & 0x80) {
+          pos += 3 * (1 << ((imgPacked & 0x07) + 1));
+        }
+        if (pos >= bytes.length) break;
+        pos++; // LZW minimum code size
+        while (pos < bytes.length) {
+          const subLen = bytes[pos++];
+          if (subLen === 0) break;
+          pos += subLen;
+        }
+        durations.push(currentDelay);
+        currentDelay = 100;
+      } else {
+        break;
+      }
+    }
+    return durations;
+  }
 
   class PortraitAsciiEngine {
     constructor(canvas, options = {}) {
@@ -16,6 +82,15 @@
       this.ready = false;
       this.hasError = false;
       this.revealTime = 0;
+      this._loadToken = 0;
+
+      // Animated GIF state
+      this._gifDecoder = null;
+      this._gifDurations = [];
+      this._gifFrameCount = 0;
+      this._gifFrameIdx = 0;
+      this._gifAccumMs = 0;
+      this._gifDecoding = false;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       this.dpr = dpr;
@@ -34,6 +109,12 @@
       this.photoCanvas.height = this.ch * dpr;
       this.photoCtx = this.photoCanvas.getContext('2d', { alpha: false });
       this.photoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Reusable sampler canvas (prevents per-frame allocations during GIF playback)
+      this.sampler = document.createElement('canvas');
+      this.sampler.width = this.cols;
+      this.sampler.height = this.rows;
+      this.samplerCtx = this.sampler.getContext('2d', { willReadFrequently: true });
 
       let seed = 987654;
       const rand = () => {
@@ -67,17 +148,45 @@
       }
     }
 
-    loadImageSource(src) {
+    _disposeGif() {
+      if (this._gifDecoder) {
+        try { this._gifDecoder.close(); } catch {}
+        this._gifDecoder = null;
+      }
+      this._gifDurations = [];
+      this._gifFrameCount = 0;
+      this._gifFrameIdx = 0;
+      this._gifAccumMs = 0;
+      this._gifDecoding = false;
+    }
+
+    async loadImageSource(src) {
+      const token = ++this._loadToken;
+      this._disposeGif();
       this.ready = false;
       this.hasError = false;
+
       if (!src) {
         this.hasError = true;
-        return Promise.resolve(false);
+        return false;
       }
+
+      const isGifUrl = /\.gif(\?|#|$)/i.test(src) || /^data:image\/gif/i.test(src);
+      if (isGifUrl && typeof window.ImageDecoder === 'function') {
+        try {
+          const ok = await this._loadAnimatedGif(src, token);
+          if (token !== this._loadToken) return false;
+          if (ok) return true;
+        } catch {
+          if (token !== this._loadToken) return false;
+        }
+      }
+
       return new Promise((resolve) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
+          if (token !== this._loadToken) { resolve(false); return; }
           try {
             this._bake(img);
             this.ready = true;
@@ -89,6 +198,7 @@
           }
         };
         img.onerror = () => {
+          if (token !== this._loadToken) { resolve(false); return; }
           this.hasError = true;
           resolve(false);
         };
@@ -96,16 +206,108 @@
       });
     }
 
+    async _loadAnimatedGif(src, token) {
+      const res = await fetch(src, { cache: 'no-cache' });
+      if (!res.ok) return false;
+      const buf = await res.arrayBuffer();
+      if (token !== this._loadToken) return false;
+
+      const rawDurations = parseGifDurationsMs(buf);
+      const decoder = new window.ImageDecoder({ data: buf, type: 'image/gif' });
+      await decoder.tracks.ready;
+      if (token !== this._loadToken) {
+        try { decoder.close(); } catch {}
+        return false;
+      }
+
+      const track = decoder.tracks.selectedTrack;
+      const totalFrames = track ? track.frameCount : 1;
+
+      if (totalFrames <= 1) {
+        const decoded = await decoder.decode({ frameIndex: 0 });
+        try {
+          if (token === this._loadToken) {
+            this._bake(decoded.image);
+            this.ready = true;
+            this.revealTime = 0;
+          }
+        } finally {
+          decoded.image.close();
+          try { decoder.close(); } catch {}
+        }
+        return true;
+      }
+
+      // Cap playback frames at MAX_GIF_MS (20s)
+      const cappedDurations = [];
+      let sumMs = 0;
+      for (let i = 0; i < totalFrames; i++) {
+        const d = rawDurations[i] || 100;
+        if (sumMs + d > MAX_GIF_MS && cappedDurations.length > 0) break;
+        cappedDurations.push(d);
+        sumMs += d;
+      }
+
+      this._gifDecoder = decoder;
+      this._gifDurations = cappedDurations;
+      this._gifFrameCount = cappedDurations.length;
+      this._gifFrameIdx = 0;
+      this._gifAccumMs = 0;
+
+      const first = await decoder.decode({ frameIndex: 0 });
+      try {
+        if (token !== this._loadToken) return false;
+        this._bake(first.image);
+        this.ready = true;
+        this.revealTime = 0;
+      } finally {
+        first.image.close();
+      }
+      return true;
+    }
+
+    _stepGif(dt) {
+      if (!this._gifDecoder || this._gifFrameCount <= 1 || this._gifDecoding) return;
+      this._gifAccumMs += dt * 1000;
+      const curDur = this._gifDurations[this._gifFrameIdx] || 100;
+      if (this._gifAccumMs < curDur) return;
+
+      while (this._gifAccumMs >= (this._gifDurations[this._gifFrameIdx] || 100)) {
+        this._gifAccumMs -= (this._gifDurations[this._gifFrameIdx] || 100);
+        this._gifFrameIdx = (this._gifFrameIdx + 1) % this._gifFrameCount;
+      }
+
+      const targetIdx = this._gifFrameIdx;
+      const token = this._loadToken;
+      this._gifDecoding = true;
+      this._gifDecoder.decode({ frameIndex: targetIdx }).then((res) => {
+        try {
+          if (token === this._loadToken && this._gifDecoder) {
+            this._bake(res.image);
+          }
+        } finally {
+          res.image.close();
+          this._gifDecoding = false;
+        }
+      }).catch(() => {
+        this._gifDecoding = false;
+      });
+    }
+
     _bake(img) {
+      const srcW = img.displayWidth || img.naturalWidth || img.width;
+      const srcH = img.displayHeight || img.naturalHeight || img.height;
+      if (!srcW || !srcH) return;
+
       const targetRatio = this.cw / this.ch;
-      const srcRatio = img.width / img.height;
-      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      const srcRatio = srcW / srcH;
+      let sx = 0, sy = 0, sw = srcW, sh = srcH;
       if (srcRatio > targetRatio) {
-        sw = img.height * targetRatio;
-        sx = (img.width - sw) * 0.5;
+        sw = srcH * targetRatio;
+        sx = (srcW - sw) * 0.5;
       } else {
-        sh = img.width / targetRatio;
-        sy = Math.max(0, (img.height - sh) * 0.18);
+        sh = srcW / targetRatio;
+        sy = Math.max(0, (srcH - sh) * 0.18);
       }
 
       const pCtx = this.photoCtx;
@@ -122,10 +324,8 @@
       pCtx.fillStyle = vig;
       pCtx.fillRect(0, 0, this.cw, this.ch);
 
-      const sampler = document.createElement('canvas');
-      sampler.width = this.cols;
-      sampler.height = this.rows;
-      const sCtx = sampler.getContext('2d', { willReadFrequently: true });
+      const sCtx = this.samplerCtx;
+      sCtx.clearRect(0, 0, this.cols, this.rows);
       sCtx.drawImage(img, sx, sy, sw, sh, 0, 0, this.cols, this.rows);
       const data = sCtx.getImageData(0, 0, this.cols, this.rows).data;
 
@@ -182,6 +382,10 @@
         ctx.fillText(this.hasError ? 'Tambahkan foto potret di Editor ✨' : 'Memuat potret ASCII...', this.cw / 2, this.ch / 2);
         ctx.textAlign = 'left';
         return;
+      }
+
+      if (this._gifDecoder && this._gifFrameCount > 1) {
+        this._stepGif(dt);
       }
 
       this.revealTime = Math.min(3.0, this.revealTime + dt);
