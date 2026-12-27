@@ -488,34 +488,87 @@
     const dx = (WORLD_W - drawW) / 2;
     const dy = 110;
     const cx = WORLD_W / 2;
+    const cy = dy + drawH * 0.48;
     const waistY = dy + drawH * 0.67;
 
-    // 1. Progres animasi bertahap yang saling terhubung & super smooth (cubic/quartic)
+    // 1. Kurva easing super halus & saling menyambung (tanpa potongan kotak)
     const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
     const easeOutQuart = (x) => 1 - Math.pow(1 - x, 4);
-    const pBloom = easeOutQuart(prog(T, 0.0, 1.65));    // Bunga & ujung tangkai muncul mekar
-    const pWrapL = easeInOutCubic(prog(T, 0.95, 1.55)); // Kertas kiri mengalir masuk & menyatu
-    const pWrapR = easeInOutCubic(prog(T, 1.15, 1.55)); // Kertas kanan menyusul harmonis
-    const pTie   = easeInOutCubic(prog(T, 2.10, 1.25)); // Tali pita mengikat halus saat kertas tiba
-    const pLock  = easeInOutCubic(prog(T, 2.85, 0.95)); // Crossfade halus ke bentuk utuh
+    const easeOutSine = (x) => Math.sin((x * Math.PI) / 2);
+
+    const pBloom = easeOutQuart(prog(T, 0.0, 2.1));     // Buket mekar utuh secara melingkar dari pusat
+    const pOrbit = easeInOutCubic(prog(T, 0.35, 2.85)); // Pita pembungkus bergerak melingkar & mengikat rapi
+    const pSettle = easeOutSine(prog(T, 2.4, 1.4));     // Transisi mulus ke kondisi stabil
 
     // Goyangan sangat halus tertiup angin dari pangkal bawah
-    const swayAng = Math.sin(T * 1.15) * 0.015 * pBloom;
-    const baseScale = lerp(0.92, 1.0, pBloom);
+    const swayAng = Math.sin(T * 1.15) * 0.014 * pBloom;
+    const baseScale = lerp(0.86, 1.0, pBloom);
 
-    // 2. AURA LEMBUT DI SEKITAR BUKET (berdenyut pelan agar terasa hidup)
-    if (pBloom > 0.05) {
+    // 2. AURA LEMBUT DI SEKITAR BUKET
+    if (pBloom > 0.03) {
       g.save();
-      const pulse = 0.75 + 0.25 * Math.sin(T * 2.1);
-      const auraA = clamp(pBloom, 0, 1) * 0.26 * pulse;
-      const auraGrad = g.createRadialGradient(cx, dy + drawH * 0.44, 60, cx, dy + drawH * 0.46, 470);
+      const pulse = 0.78 + 0.22 * Math.sin(T * 2.1);
+      const auraA = clamp(pBloom, 0, 1) * 0.32 * pulse;
+      const auraGrad = g.createRadialGradient(cx, cy, 50, cx, cy, 480);
       auraGrad.addColorStop(0, `rgba(255, 175, 205, ${auraA.toFixed(3)})`);
-      auraGrad.addColorStop(0.55, `rgba(255, 215, 165, ${(auraA * 0.52).toFixed(3)})`);
+      auraGrad.addColorStop(0.55, `rgba(255, 215, 165, ${(auraA * 0.55).toFixed(3)})`);
       auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       g.fillStyle = auraGrad;
       g.fillRect(0, 0, WORLD_W, WORLD_H);
       g.restore();
     }
+
+    // Helper: gambar pita pembungkus melingkar 3D (bagian belakang atau depan buket)
+    const drawWrapRibbon = (isFront) => {
+      if (pOrbit <= 0.001 || pSettle >= 0.999) return;
+      const ribbonFade = clamp(pOrbit * 3.0, 0, 1) * (1 - easeInOutCubic(prog(T, 2.9, 1.1)));
+      if (ribbonFade <= 0.01) return;
+
+      g.save();
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      const turns = 1.85; // hampir 2 putaran melingkar rapi
+      const headAngle = pOrbit * Math.PI * 2 * turns - Math.PI * 0.5;
+      const trailLen = Math.PI * 1.15;
+      const steps = 42;
+
+      for (let s = 0; s < steps; s++) {
+        const f0 = s / steps;
+        const f1 = (s + 1) / steps;
+        const a0 = headAngle - (1 - f0) * trailLen;
+        const a1 = headAngle - (1 - f1) * trailLen;
+        const zMid = Math.sin((a0 + a1) * 0.5);
+        // Pisahkan sisi belakang (z < 0) dan sisi depan (z >= 0) agar benar-benar melingkari buket
+        if (isFront ? zMid < 0 : zMid >= 0) continue;
+
+        // Radius menyempit halus saat membungkus pinggang buket
+        const rShrink = lerp(1.0, 0.34, easeInOutCubic(pOrbit));
+        const radX0 = (360 * rShrink + (1 - f0) * 55);
+        const radX1 = (360 * rShrink + (1 - f1) * 55);
+        const radY0 = 92 * rShrink;
+        const radY1 = 92 * rShrink;
+
+        // Bergerak spiral lembut dari area bunga turun ke pinggang buket (waistY)
+        const yBase0 = lerp(cy - 90, waistY, clamp(pOrbit * 1.15 - (1 - f0) * 0.25, 0, 1));
+        const yBase1 = lerp(cy - 90, waistY, clamp(pOrbit * 1.15 - (1 - f1) * 0.25, 0, 1));
+
+        const x0 = cx + Math.cos(a0) * radX0;
+        const y0 = yBase0 + Math.sin(a0) * radY0;
+        const x1 = cx + Math.cos(a1) * radX1;
+        const y1 = yBase1 + Math.sin(a1) * radY1;
+
+        const alpha = ribbonFade * Math.sin(f0 * Math.PI) * (isFront ? 0.92 : 0.45);
+        g.strokeStyle = isFront
+          ? `rgba(255, 170, 208, ${alpha.toFixed(3)})`
+          : `rgba(255, 215, 175, ${alpha.toFixed(3)})`;
+        g.lineWidth = lerp(8, 24, Math.sin(f0 * Math.PI)) * (isFront ? 1.0 : 0.78);
+        g.beginPath();
+        g.moveTo(x0, y0);
+        g.lineTo(x1, y1);
+        g.stroke();
+      }
+      g.restore();
+    };
 
     g.save();
     g.translate(cx, dy + drawH);
@@ -523,98 +576,38 @@
     g.scale(baseScale, baseScale);
     g.translate(-cx, -(dy + drawH));
 
+    // Lapisan pita melingkar di BELAKANG buket
+    drawWrapRibbon(false);
+
     if (hueDeg !== 0 && 'filter' in g) {
       g.filter = `hue-rotate(${hueDeg}deg)`;
     }
 
-    // FASE 1: Bunga atas & ujung tangkai bawah muncul mekar lembut
-    if (pBloom > 0.001 && pLock < 0.999) {
+    // BUKET UTUH TANPA POTONGAN KOTAK: mekar melingkar mulus dari pusat
+    if (pBloom > 0.001) {
       g.save();
       g.globalAlpha = clamp(pBloom * 1.15, 0, 1);
-      const revealY = dy + drawH * 0.56 * (1 - pBloom);
-      g.beginPath();
-      // Area bunga atas
-      g.rect(dx, Math.max(dy, revealY), drawW, drawH * 0.58);
-      // Area ujung tangkai bawah
-      g.rect(dx, dy + drawH * 0.84, drawW, drawH * 0.18);
-      g.clip();
+      if (pBloom < 0.995) {
+        // Clip lingkaran lembut yang membesar mulus (tidak pernah memotong tengah buket)
+        const maxR = Math.hypot(drawW, drawH) * 0.62;
+        g.beginPath();
+        g.arc(cx, cy, maxR * pBloom, 0, Math.PI * 2);
+        g.clip();
+      }
       g.drawImage(REF_IMG, dx, dy, drawW, drawH);
       g.restore();
     }
 
-    // FASE 2A: Kertas buket KIRI terbang melayang masuk dari kiri-bawah lalu membungkus
-    if (pWrapL > 0.001 && pLock < 0.999) {
-      const lx = lerp(-240, 0, pWrapL);
-      const ly = lerp(120, 0, pWrapL) - Math.sin(pWrapL * Math.PI) * 34;
-      const lRot = lerp(-0.28, 0, pWrapL);
-      const lSc = lerp(0.84, 1.0, pWrapL);
+    if ('filter' in g) g.filter = 'none';
 
-      g.save();
-      g.globalAlpha = clamp(pWrapL * 1.25, 0, 1);
-      g.translate(cx + lx, waistY + ly);
-      g.rotate(lRot);
-      g.scale(lSc, lSc);
-      g.translate(-cx, -waistY);
-
-      g.beginPath();
-      g.rect(dx, dy + drawH * 0.44, drawW * 0.52, drawH * 0.44);
-      g.clip();
-      g.drawImage(REF_IMG, dx, dy, drawW, drawH);
-      g.restore();
-    }
-
-    // FASE 2B: Kertas buket KANAN terbang melayang masuk dari kanan-bawah lalu membungkus
-    if (pWrapR > 0.001 && pLock < 0.999) {
-      const rx = lerp(240, 0, pWrapR);
-      const ry = lerp(120, 0, pWrapR) - Math.sin(pWrapR * Math.PI) * 34;
-      const rRot = lerp(0.28, 0, pWrapR);
-      const rSc = lerp(0.84, 1.0, pWrapR);
-
-      g.save();
-      g.globalAlpha = clamp(pWrapR * 1.25, 0, 1);
-      g.translate(cx + rx, waistY + ry);
-      g.rotate(rRot);
-      g.scale(rSc, rSc);
-      g.translate(-cx, -waistY);
-
-      g.beginPath();
-      g.rect(dx + drawW * 0.48, dy + drawH * 0.44, drawW * 0.52, drawH * 0.44);
-      g.clip();
-      g.drawImage(REF_IMG, dx, dy, drawW, drawH);
-      g.restore();
-    }
-
-    // FASE 3: Efek tali pita melayang masuk dari kiri & kanan lalu mengikat pinggang
-    if (pTie > 0.001 && pLock < 0.95) {
-      g.save();
-      const tieFade = 1 - pLock;
-      const span = lerp(320, 72, pTie);
-      const wave = (1 - pTie) * 42;
-      g.globalAlpha = clamp(pTie * 1.3, 0, 1) * tieFade;
-      g.strokeStyle = '#ff85b3';
-      g.lineWidth = lerp(8, 22, pTie);
-      g.lineCap = 'round';
-      g.beginPath();
-      g.moveTo(cx - span, waistY - wave);
-      g.quadraticCurveTo(cx - span * 0.45, waistY + wave * 0.55, cx, waistY);
-      g.quadraticCurveTo(cx + span * 0.45, waistY + wave * 0.55, cx + span, waistY - wave);
-      g.stroke();
-      g.restore();
-    }
-
-    // FASE AKHIR: Gambar referensi tampil 100% utuh & tajam
-    if (pLock > 0.001) {
-      g.save();
-      g.globalAlpha = pLock;
-      g.drawImage(REF_IMG, dx, dy, drawW, drawH);
-      g.restore();
-    }
+    // Lapisan pita melingkar di DEPAN buket (membungkus & mengikat rapi)
+    drawWrapRibbon(true);
 
     g.restore();
 
     // 3. PITA KECIL & KILAU AURA TERBANG MELAYANG DI SEKITAR BUKET
-    if (pBloom > 0.25) {
-      const auraVis = clamp((pBloom - 0.25) / 0.75, 0, 1);
+    if (pBloom > 0.20) {
+      const auraVis = clamp((pBloom - 0.20) / 0.80, 0, 1);
       g.save();
       for (let i = 0; i < AURA_RIBBONS.length; i++) {
         const rb = AURA_RIBBONS[i];
@@ -622,10 +615,9 @@
         const px = cx + Math.cos(a) * rb.radX;
         const py = (dy + drawH * 0.46) + Math.sin(a) * rb.radY + Math.sin(T * 1.9 + rb.phase) * 18;
         const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(T * 2.6 + rb.phase));
-        g.globalAlpha = auraVis * tw * 0.78;
+        g.globalAlpha = auraVis * tw * 0.82;
 
         if (rb.isRibbon) {
-          // Pita mini melayang bergelombang
           const rot = a + Math.sin(T * 2.2 + rb.phase) * 0.45;
           g.save();
           g.translate(px, py);
@@ -639,7 +631,6 @@
           g.stroke();
           g.restore();
         } else {
-          // Kilau bintang aura
           g.fillStyle = '#fff3d6';
           g.beginPath();
           g.arc(px, py, 6.5, 0, Math.PI * 2);
