@@ -488,46 +488,95 @@
     const dx = (WORLD_W - drawW) / 2;
     const dy = 110;
     const cx = WORLD_W / 2;
-    const cy = dy + drawH * 0.48;
+    const cy = dy + drawH * 0.46;
     const waistY = dy + drawH * 0.67;
+    const baseY = dy + drawH;
 
-    // 1. Kurva easing super halus & saling menyambung (tanpa potongan kotak)
+    // 1. Kurva easing super halus & saling terhubung
     const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
     const easeOutQuart = (x) => 1 - Math.pow(1 - x, 4);
-    const easeOutSine = (x) => Math.sin((x * Math.PI) / 2);
+    const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
 
-    const pBloom = easeOutQuart(prog(T, 0.0, 2.1));     // Buket mekar utuh secara melingkar dari pusat
-    const pOrbit = easeInOutCubic(prog(T, 0.35, 2.85)); // Pita pembungkus bergerak melingkar & mengikat rapi
-    const pSettle = easeOutSine(prog(T, 2.4, 1.4));     // Transisi mulus ke kondisi stabil
+    // Fase 1: Tumbuh dari pangkal bawah ke atas, lalu mekar penuh
+    const pGrow  = easeOutCubic(prog(T, 0.0, 1.35));    // Tumbuh ke atas
+    const pBloom = easeOutQuart(prog(T, 0.45, 1.75));   // Kelopak melebar & mekar penuh
+    // Fase 2: Kertas pembungkus buket melipat mulus dari kiri & kanan (tanpa potongan kotak)
+    const pWrap  = easeInOutCubic(prog(T, 0.85, 1.65)); // Melipat membungkus pinggang
+    const wrapFade = clamp(pWrap * 2.2, 0, 1) * (1 - easeInOutCubic(prog(T, 2.35, 0.95)));
+    // Fase 3: Pita spiral 3D melingkar rapi & mengikat pinggang
+    const pOrbit = easeInOutCubic(prog(T, 0.65, 2.75));
+    const orbitFade = clamp(pOrbit * 3.0, 0, 1) * (1 - easeInOutCubic(prog(T, 3.05, 0.95)));
 
     // Goyangan sangat halus tertiup angin dari pangkal bawah
-    const swayAng = Math.sin(T * 1.15) * 0.014 * pBloom;
-    const baseScale = lerp(0.86, 1.0, pBloom);
+    const swayAng = Math.sin(T * 1.15) * 0.013 * pBloom;
+    const scaleX = lerp(0.58, 1.0, pBloom);
+    const scaleY = lerp(0.32, 1.0, pGrow);
 
-    // 2. AURA LEMBUT DI SEKITAR BUKET
-    if (pBloom > 0.03) {
+    // 2. AURA LEMBUT DI SEKITAR BUKET (tetap di background)
+    if (pGrow > 0.03) {
       g.save();
       const pulse = 0.78 + 0.22 * Math.sin(T * 2.1);
-      const auraA = clamp(pBloom, 0, 1) * 0.32 * pulse;
+      const auraA = clamp(pGrow, 0, 1) * 0.30 * pulse;
       const auraGrad = g.createRadialGradient(cx, cy, 50, cx, cy, 480);
       auraGrad.addColorStop(0, `rgba(255, 175, 205, ${auraA.toFixed(3)})`);
-      auraGrad.addColorStop(0.55, `rgba(255, 215, 165, ${(auraA * 0.55).toFixed(3)})`);
+      auraGrad.addColorStop(0.55, `rgba(255, 215, 165, ${(auraA * 0.52).toFixed(3)})`);
       auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       g.fillStyle = auraGrad;
       g.fillRect(0, 0, WORLD_W, WORLD_H);
       g.restore();
     }
 
-    // Helper: gambar pita pembungkus melingkar 3D (bagian belakang atau depan buket)
-    const drawWrapRibbon = (isFront) => {
-      if (pOrbit <= 0.001 || pSettle >= 0.999) return;
-      const ribbonFade = clamp(pOrbit * 3.0, 0, 1) * (1 - easeInOutCubic(prog(T, 2.9, 1.1)));
-      if (ribbonFade <= 0.01) return;
+    // Helper: Kertas pembungkus buket melengkung organik (melipat dari kiri & kanan lalu menyatu)
+    const drawBouquetWrapFold = (isFront) => {
+      if (wrapFade <= 0.01) return;
+      g.save();
+      g.globalAlpha = wrapFade * (isFront ? 0.72 : 0.45);
+      const openAng = lerp(0.68, 0.0, pWrap);
+      const spreadX = lerp(195, 0, pWrap);
+      const dropY   = lerp(95, 0, pWrap);
 
+      for (const side of [-1, 1]) {
+        g.save();
+        g.translate(cx + side * spreadX, waistY + dropY);
+        g.rotate(side * openAng);
+
+        const grad = g.createLinearGradient(0, -240, side * 190, 160);
+        if (isFront) {
+          grad.addColorStop(0, 'rgba(255, 232, 238, 0.88)');
+          grad.addColorStop(0.65, 'rgba(242, 198, 212, 0.78)');
+          grad.addColorStop(1, 'rgba(205, 145, 168, 0.65)');
+        } else {
+          grad.addColorStop(0, 'rgba(255, 218, 228, 0.65)');
+          grad.addColorStop(1, 'rgba(180, 120, 145, 0.45)');
+        }
+        g.fillStyle = grad;
+        g.beginPath();
+        if (isFront) {
+          // Lipatan kertas depan yang memeluk pinggang buket
+          g.moveTo(0, 145);
+          g.quadraticCurveTo(side * 65, 20, side * 215, -185);
+          g.quadraticCurveTo(side * 125, -215, side * 24, -145);
+          g.quadraticCurveTo(side * 12, -10, 0, 145);
+        } else {
+          // Kerah kertas belakang yang membingkai bunga
+          g.moveTo(0, 110);
+          g.quadraticCurveTo(side * 140, -60, side * 250, -255);
+          g.quadraticCurveTo(side * 115, -295, 0, -220);
+          g.closePath();
+        }
+        g.fill();
+        g.restore();
+      }
+      g.restore();
+    };
+
+    // Helper: Pita pembungkus spiral 3D (melewati belakang & depan buket)
+    const drawWrapRibbon = (isFront) => {
+      if (orbitFade <= 0.01) return;
       g.save();
       g.lineCap = 'round';
       g.lineJoin = 'round';
-      const turns = 1.85; // hampir 2 putaran melingkar rapi
+      const turns = 1.85;
       const headAngle = pOrbit * Math.PI * 2 * turns - Math.PI * 0.5;
       const trailLen = Math.PI * 1.15;
       const steps = 42;
@@ -538,17 +587,14 @@
         const a0 = headAngle - (1 - f0) * trailLen;
         const a1 = headAngle - (1 - f1) * trailLen;
         const zMid = Math.sin((a0 + a1) * 0.5);
-        // Pisahkan sisi belakang (z < 0) dan sisi depan (z >= 0) agar benar-benar melingkari buket
         if (isFront ? zMid < 0 : zMid >= 0) continue;
 
-        // Radius menyempit halus saat membungkus pinggang buket
         const rShrink = lerp(1.0, 0.34, easeInOutCubic(pOrbit));
         const radX0 = (360 * rShrink + (1 - f0) * 55);
         const radX1 = (360 * rShrink + (1 - f1) * 55);
         const radY0 = 92 * rShrink;
         const radY1 = 92 * rShrink;
 
-        // Bergerak spiral lembut dari area bunga turun ke pinggang buket (waistY)
         const yBase0 = lerp(cy - 90, waistY, clamp(pOrbit * 1.15 - (1 - f0) * 0.25, 0, 1));
         const yBase1 = lerp(cy - 90, waistY, clamp(pOrbit * 1.15 - (1 - f1) * 0.25, 0, 1));
 
@@ -557,11 +603,11 @@
         const x1 = cx + Math.cos(a1) * radX1;
         const y1 = yBase1 + Math.sin(a1) * radY1;
 
-        const alpha = ribbonFade * Math.sin(f0 * Math.PI) * (isFront ? 0.92 : 0.45);
+        const alpha = orbitFade * Math.sin(f0 * Math.PI) * (isFront ? 0.92 : 0.45);
         g.strokeStyle = isFront
           ? `rgba(255, 170, 208, ${alpha.toFixed(3)})`
           : `rgba(255, 215, 175, ${alpha.toFixed(3)})`;
-        g.lineWidth = lerp(8, 24, Math.sin(f0 * Math.PI)) * (isFront ? 1.0 : 0.78);
+        g.lineWidth = lerp(8, 22, Math.sin(f0 * Math.PI)) * (isFront ? 1.0 : 0.78);
         g.beginPath();
         g.moveTo(x0, y0);
         g.lineTo(x1, y1);
@@ -571,27 +617,31 @@
     };
 
     g.save();
-    g.translate(cx, dy + drawH);
+    g.translate(cx, baseY);
     g.rotate(swayAng);
-    g.scale(baseScale, baseScale);
-    g.translate(-cx, -(dy + drawH));
+    g.scale(scaleX, scaleY);
+    g.translate(-cx, -baseY);
 
-    // Lapisan pita melingkar di BELAKANG buket
+    // Lapisan belakang: kertas kerah belakang + spiral belakang
+    drawBouquetWrapFold(false);
     drawWrapRibbon(false);
 
-    if (hueDeg !== 0 && 'filter' in g) {
-      g.filter = `hue-rotate(${hueDeg}deg)`;
+    // Pertajam gambar referensi agar hasil ASCII lebih detail & kontras
+    if ('filter' in g) {
+      g.filter = hueDeg !== 0
+        ? `hue-rotate(${hueDeg}deg) contrast(1.22) saturate(1.14)`
+        : 'contrast(1.22) saturate(1.14)';
     }
 
-    // BUKET UTUH TANPA POTONGAN KOTAK: mekar melingkar mulus dari pusat
-    if (pBloom > 0.001) {
+    // BUKET UTUH: tumbuh dari bawah ke atas & mekar penuh tanpa potongan kotak
+    if (pGrow > 0.001) {
       g.save();
-      g.globalAlpha = clamp(pBloom * 1.15, 0, 1);
+      g.globalAlpha = clamp(pGrow * 1.25, 0, 1);
       if (pBloom < 0.995) {
-        // Clip lingkaran lembut yang membesar mulus (tidak pernah memotong tengah buket)
-        const maxR = Math.hypot(drawW, drawH) * 0.62;
+        const clipR = Math.hypot(drawW, drawH) * (0.35 + 0.75 * pBloom);
+        const clipY = lerp(baseY - 60, cy, pGrow);
         g.beginPath();
-        g.arc(cx, cy, maxR * pBloom, 0, Math.PI * 2);
+        g.arc(cx, clipY, clipR, 0, Math.PI * 2);
         g.clip();
       }
       g.drawImage(REF_IMG, dx, dy, drawW, drawH);
@@ -600,7 +650,8 @@
 
     if ('filter' in g) g.filter = 'none';
 
-    // Lapisan pita melingkar di DEPAN buket (membungkus & mengikat rapi)
+    // Lapisan depan: lipatan kertas pembungkus depan + spiral pita pengikat depan
+    drawBouquetWrapFold(true);
     drawWrapRibbon(true);
 
     g.restore();
@@ -1097,11 +1148,11 @@
       sctx.restore();
     }
 
-    // soft glow of the same image underneath the glyphs (lighter on mobile GPU)
+    // soft glow tipis di bawah karakter agar huruf ASCII tetap tajam & tidak buram
     sctx.save();
     const isMobScreen = window.innerWidth < 768;
-    sctx.globalAlpha = isMobScreen ? 0.30 : 0.42;
-    if (!isMobScreen) sctx.filter = `blur(${Math.round(cellH * 0.4)}px)`;
+    sctx.globalAlpha = isMobScreen ? 0.16 : 0.22;
+    if (!isMobScreen) sctx.filter = `blur(${Math.max(1, Math.round(cellH * 0.22))}px)`;
     sctx.imageSmoothingEnabled = true;
     sctx.drawImage(off, gridOffsetX, 0, cols * cellW, rows * cellH);
     sctx.restore();
@@ -1113,12 +1164,12 @@
         const i = (y * cols + x) * 4;
         const r = data[i], g = data[i + 1], b = data[i + 2];
         const m = Math.max(r, g, b);
-        if (m < 14) continue;
+        if (m < 18) continue;
         const v = m / 255;
         // a little shimmer so the glyphs feel alive
         const h = ((x * 73856093) ^ (y * 19349663) ^ (flick * 83492791)) >>> 0;
         const j = h % 7 === 0 ? (h & 8 ? 1 : -1) : 0;
-        const idx = clamp(Math.round(Math.pow(v, 0.7) * n) + j, 1, n);
+        const idx = clamp(Math.round(Math.pow(v, 0.82) * n) + j, 1, n);
         const k = Math.min(1.25, (40 + 215 * v) / m);
         sctx.fillStyle = style(Math.min(255, (r * k) | 0) & 0xf8, Math.min(255, (g * k) | 0) & 0xf8, Math.min(255, (b * k) | 0) & 0xf8);
         sctx.fillText(RAMP[idx], gridOffsetX + x * cellW, y * cellH);
